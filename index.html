@@ -266,9 +266,51 @@
     z-index: 3;
   }
 
+  /* Keep feedback inside the existing button, independent of the score. */
+  .clock-btn .streak { display: none; }
+  .clock-btn.chaining .label:not(.streak) { display: none; }
+  .clock-btn.chaining .streak {
+    display: block;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    box-shadow: 0 0 0 1px currentColor, 0 3px 8px #0005;
+  }
+  .clock-btn .streak.milestone, body.frenzy .clock-btn .streak { color: var(--gold); }
   /* 點擊漣漪 */
   .floaties { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+  .impact {
+    position: absolute;
+    width: 44%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%) rotate(var(--turn));
+    color: var(--accent);
+  }
+  .impact::before {
+    content: "";
+    position: absolute;
+    inset: -16%;
+    background: repeating-conic-gradient(#fff 0 2deg, currentColor 2deg 5deg, transparent 5deg 45deg);
+    mask-image: radial-gradient(circle closest-side, transparent 54%, #000 56% 93%, transparent 97%);
+    animation: spark .32s ease-out both;
+  }
+  .impact.bonus, body.frenzy .impact { color: var(--gold); }
+  .impact.bonus::after {
+    content: "";
+    position: absolute;
+    inset: -25%;
+    border-radius: 50%;
+    border: 2px dashed currentColor;
+    animation: spark .44s ease-out both;
+  }
+  @keyframes spark {
+    from { transform: scale(.2); }
+    28% { opacity: 1; }
+    to { transform: scale(1.1); opacity: 0; }
+  }
   .ripple {
+    inset: 0;
     position: absolute;
     border-radius: 50%;
     border: 2.5px solid rgba(var(--accent-rgb), 0.85);
@@ -277,18 +319,18 @@
     animation: rippleOut 0.55s ease-out forwards;
     z-index: 4;
   }
-  body.frenzy .ripple { border-color: rgba(var(--gold-rgb),0.9); box-shadow: 0 0 18px rgba(var(--gold-rgb),0.5), inset 0 0 12px rgba(var(--gold-rgb),0.25); }
+  .bonus .ripple, body.frenzy .ripple { border-color: rgba(var(--gold-rgb),0.9); box-shadow: 0 0 18px rgba(var(--gold-rgb),0.5), inset 0 0 12px rgba(var(--gold-rgb),0.25); }
   @keyframes rippleOut {
-    0%   { transform: translate(-50%, -50%) scale(0.15); opacity: 0.95; }
-    100% { transform: translate(-50%, -50%) scale(1.9); opacity: 0; }
+    0%   { transform: scale(0.15); opacity: 0.95; }
+    100% { transform: scale(1.55); opacity: 0; }
   }
 
   /* 點擊飄字 */
   .floaty {
     position: absolute;
     font-family: var(--mono);
-    font-size: 16px;
-    font-weight: 700;
+    font-size: 18px;
+    font-weight: 800;
     color: var(--accent);
     text-shadow: 0 0 10px rgba(var(--accent-rgb), 0.55);
     --dx: 0px;
@@ -296,11 +338,11 @@
     --drop: 78px;
     animation: floatUp 0.85s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
     left: 50%;
-    top: 40%;
+    top: 30%;
     z-index: 5;
     pointer-events: none;
   }
-  body.frenzy .floaty { color: var(--gold); text-shadow: 0 0 10px rgba(var(--gold-rgb),0.6); }
+  .floaty.bonus, body.frenzy .floaty { color: var(--gold); text-shadow: 0 0 10px rgba(var(--gold-rgb),0.6); }
   @keyframes floatUp {
     0%   { transform: translate(-50%, 0) rotate(0deg) scale(0.55); opacity: 0; }
     12%  { opacity: 1; }
@@ -873,7 +915,8 @@
           <circle cx="50" cy="50" r="2.3" fill="var(--accent)" stroke="#17263a" stroke-width="1"/>
         </svg>
         <span class="label" data-i18n="clockLabel">點我浪費 1 秒</span>
-        <div class="floaties" id="floaties"></div>
+        <span class="label streak" id="streak" aria-hidden="true"></span>
+        <div class="floaties" id="floaties" aria-hidden="true"></div>
       </button>
 
       <div class="readout">
@@ -1618,6 +1661,39 @@
   }
 
   /* ================= 點擊：爽度核心 ================= */
+  var streakEl = $("streak"), streak = 0, lastTap = 0, streakTimer;
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function endStreak() {
+    streak = 0;
+    clockBtn.classList.remove("chaining", "hot");
+  }
+
+  function tapEffect(e, gain, bonus) {
+    // Normalize against the transformed dial during its bounce.
+    var rect = clockBtn.getBoundingClientRect();
+    var hit = document.createElement("span");
+    hit.className = bonus ? "impact bonus" : "impact";
+    hit.style.left = (e.detail ? (e.clientX - rect.left) / rect.width * 100 : 50) + "%";
+    hit.style.top = (e.detail ? (e.clientY - rect.top) / rect.height * 100 : 50) + "%";
+    hit.style.setProperty("--turn", rand(-22, 22).toFixed(0) + "deg");
+    var rip = document.createElement("span");
+    rip.className = "ripple";
+    hit.appendChild(rip);
+
+    var f = document.createElement("span");
+    f.className = bonus ? "floaty bonus" : "floaty";
+    f.textContent = fmtGain(gain);
+    f.style.setProperty("--dx", rand(-18, 18).toFixed(0) + "px");
+    f.style.setProperty("--rot", rand(-10, 10).toFixed(1) + "deg");
+    f.style.setProperty("--drop", rand(55, 78).toFixed(0) + "px");
+    f.style.marginLeft = (streak % 2 ? -15 : 15) + "%";
+    floatiesEl.appendChild(hit);
+    floatiesEl.appendChild(f);
+    while (floatiesEl.children.length > 10) floatiesEl.firstChild.remove();
+    setTimeout(function () { hit.remove(); f.remove(); }, 900);
+  }
+
   function onClockClick(e) {
     ensureAudio();
     var gain = clickPower();
@@ -1625,42 +1701,24 @@
     state.clicks++;
     sfxTick();
 
-    clockBtn.classList.remove("squash");
-    void clockBtn.offsetWidth;
-    clockBtn.classList.add("squash");
-
-    clockBtn.classList.remove("hot");
-    void clockBtn.offsetWidth;
+    var now = performance.now();
+    streak = now - lastTap < 750 ? streak + 1 : 1;
+    lastTap = now;
+    clearTimeout(streakTimer);
+    streakTimer = setTimeout(endStreak, 750);
+    var bonus = streak % 5 === 0;
     clockBtn.classList.add("hot");
+    clockBtn.classList.toggle("chaining", streak >= 3);
+    streakEl.classList.toggle("milestone", bonus);
+    streakEl.textContent = lang === "en" ? streak + " HITS" : streak + " 連擊";
 
-    var rect = clockBtn.getBoundingClientRect();
-    var x = (e.clientX || rect.left + rect.width / 2) - rect.left;
-    var y = (e.clientY || rect.top + rect.height / 2) - rect.top;
-    var rip = document.createElement("span");
-    rip.className = "ripple";
-    var size = Math.max(rect.width * 0.42, 60);
-    rip.style.left = x + "px";
-    rip.style.top = y + "px";
-    rip.style.width = size + "px";
-    rip.style.height = size + "px";
-    floatiesEl.appendChild(rip);
-    setTimeout(function () { if (rip.parentNode) rip.parentNode.removeChild(rip); }, 600);
-
-    var f = document.createElement("span");
-    f.className = "floaty";
-    f.textContent = fmtGain(gain);
-    f.style.setProperty("--dx", rand(-46, 46).toFixed(0) + "px");
-    f.style.setProperty("--rot", rand(-20, 20).toFixed(1) + "deg");
-    f.style.setProperty("--drop", rand(60, 95).toFixed(0) + "px");
-    f.style.marginLeft = rand(-30, 30).toFixed(0) + "px";
-    floatiesEl.appendChild(f);
-    setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 900);
-
-    totalEl.classList.remove("bigpop");
-    void totalEl.offsetWidth;
-    totalEl.classList.add("bigpop");
-
-    while (floatiesEl.children.length > 14) floatiesEl.removeChild(floatiesEl.firstChild);
+    if (!reducedMotion.matches) {
+      clockBtn.classList.remove("squash");
+      totalEl.classList.remove("bigpop");
+      tapEffect(e, gain, bonus);
+      clockBtn.classList.add("squash");
+      totalEl.classList.add("bigpop");
+    }
 
     save();
     render();
