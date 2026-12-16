@@ -731,6 +731,35 @@
   .equiv-list li .e-icon { font-size: 18px; flex: none; }
   .equiv-list li b { color: var(--accent); font-family: var(--mono); font-variant-numeric: tabular-nums; }
   .equiv-list li.next { border-style: dashed; color: var(--dim); }
+  /* round 2: reborn panel, boss event, fake spreadsheet, share card */
+  .reborn-now { font-size: 14px; color: var(--text); margin: 0 0 6px; }
+  .reborn-now b { color: var(--accent); }
+  .reborn-desc { font-size: 12.5px; color: var(--dim); margin: 0 0 10px; line-height: 1.6; }
+  .reborn-bar { height: 6px; border-radius: 3px; background: var(--line-soft); overflow: hidden; margin-bottom: 12px; }
+  .reborn-bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.3s ease; }
+  .reborn-btn { width: 100%; }
+  .share-btn { margin-top: 12px; width: 100%; }
+  .boss { position: fixed; inset: 0; z-index: 95; display: flex; align-items: center; justify-content: center; background: rgba(5, 8, 12, 0.55); padding: 20px; }
+  .boss[hidden] { display: none; }
+  .boss-card { width: min(320px, 100%); text-align: center; background: var(--panel); border: 2px solid var(--danger); border-radius: var(--r-panel); padding: 18px 20px 16px; box-shadow: 0 20px 60px rgba(0,0,0,.6); animation: boss-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+  .boss-fig { width: 104px; height: 130px; display: block; margin: 0 auto 4px; animation: boss-walk 0.5s ease-in-out infinite alternate; }
+  .boss-title { font-size: 22px; font-weight: 800; color: var(--danger); margin: 4px 0 12px; letter-spacing: 0.04em; }
+  .boss-btn { width: 100%; font-size: 16px; padding: 12px; }
+  .boss-timer { height: 5px; margin-top: 12px; border-radius: 3px; background: var(--line-soft); overflow: hidden; }
+  .boss-timer i { display: block; height: 100%; width: 100%; background: var(--danger); transform-origin: left; }
+  .boss.counting .boss-timer i { animation: boss-count var(--boss-ms, 2000ms) linear forwards; }
+  @keyframes boss-in { from { transform: translateX(60vw) rotate(4deg); } to { transform: none; } }
+  @keyframes boss-walk { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-3px) rotate(2deg); } }
+  @keyframes boss-count { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+  .fake-sheet { position: fixed; inset: 0; z-index: 96; background: #f4f6f8; color: #1f2933; display: none; flex-direction: column; font-family: Arial, sans-serif; }
+  .fake-sheet.show { display: flex; }
+  .fs-bar { background: #217346; color: #fff; padding: 10px 16px; font-size: 14px; font-weight: 700; }
+  .fs-grid { flex: 1; display: grid; grid-template-columns: 40px repeat(6, minmax(0, 1fr)); grid-auto-rows: 30px; overflow: hidden; font-size: 12px; }
+  .fs-grid span { border-right: 1px solid #d5dbe1; border-bottom: 1px solid #d5dbe1; padding: 6px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fs-grid span.h { background: #e9edf1; color: #52606d; text-align: center; font-weight: 700; }
+  .share-modal { width: min(560px, 100%); }
+  .share-modal img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); margin-bottom: 14px; }
+  .share-modal .btn { text-decoration: none; display: inline-flex; align-items: center; }
   .banner:not(.show) { visibility: hidden; transition: transform 0.4s ease, visibility 0s linear 0.4s; }
 
   /* ---------- 行動版 ---------- */
@@ -813,6 +842,7 @@
       <div class="equiv" aria-live="polite">
         <h2><span class="dot">●</span> <span data-i18n="equivTitle">浪費換算</span></h2>
         <ul class="equiv-list" id="equivList"></ul>
+        <button class="btn share-btn" id="shareBtn" type="button" data-i18n="shareBtn">存成分享卡</button>
       </div>
     </section>
 
@@ -830,6 +860,14 @@
             <button class="buy" type="button" data-buy="clickMult"><em data-i18n="cost">花費</em> <span id="clickMultCost">50</span></button>
           </div>
         </div>
+      </section>
+
+      <section class="panel reborn-panel">
+        <h2><span class="dot">●</span> <span data-i18n="rebornTitle">重新做人</span></h2>
+        <p class="reborn-now" id="rebornNow"></p>
+        <p class="reborn-desc" data-i18n="rebornDesc">把浪費的時間全部歸零，換一個永久加速。成就會保留。</p>
+        <div class="reborn-bar" aria-hidden="true"><i id="rebornFill"></i></div>
+        <button class="buy reborn-btn" id="rebornBtn" type="button"></button>
       </section>
 
       <section class="panel">
@@ -866,6 +904,54 @@
 <div class="banner" id="banner">
   <span class="b-title" id="bannerTitle"></span>
   <span class="b-msg" id="bannerMsg"></span>
+</div>
+
+<!-- 老闆來了 -->
+<div class="boss" id="boss" role="alertdialog" aria-labelledby="bossTitle" hidden>
+  <div class="boss-card">
+    <svg class="boss-fig" viewBox="0 0 120 150" aria-hidden="true">
+      <ellipse cx="60" cy="146" rx="40" ry="4" fill="rgba(0,0,0,.35)"/>
+      <path d="M22 150c2-40 14-62 38-62s36 22 38 62z" fill="#2b3442"/>
+      <path d="M50 90l10 16 10-16z" fill="#e8edf2"/>
+      <path d="M56 98h8l3 30-7 8-7-8z" fill="#d9434b"/>
+      <circle cx="60" cy="56" r="26" fill="#f1c9a5"/>
+      <path d="M34 52c0-20 12-30 26-30s26 10 26 30c-6-8-14-12-26-12s-20 4-26 12z" fill="#3a2a22"/>
+      <path d="M46 54l8 3M74 54l-8 3" stroke="#3a2a22" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="50" cy="60" r="2.6" fill="#22180f"/><circle cx="70" cy="60" r="2.6" fill="#22180f"/>
+      <path d="M52 72q8-4 16 0" stroke="#8a4b3a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    </svg>
+    <p class="boss-title" id="bossTitle" data-i18n="bossTitle">老闆來了！</p>
+    <button class="btn solid boss-btn" id="bossBtn" type="button" data-i18n="bossBtn">假裝認真工作</button>
+    <div class="boss-timer" aria-hidden="true"><i id="bossTimer"></i></div>
+  </div>
+</div>
+<div class="fake-sheet" id="fakeSheet" aria-hidden="true">
+  <div class="fs-bar"><span id="fakeSheetName">Q4_報表_final_v7（最終版）.xlsx</span></div>
+  <div class="fs-grid" id="fakeSheetGrid"></div>
+</div>
+
+<!-- 重新做人確認 -->
+<div class="overlay" id="rebornOverlay">
+  <div class="modal">
+    <h3 data-i18n="rebornConfirmTitle">確定要重新做人嗎？</h3>
+    <p data-i18n="rebornConfirmBody">浪費的時間、浪費器和點擊升級都會歸零；成就留著，之後所有浪費永久 ×1.5。</p>
+    <div class="modal-actions">
+      <button class="btn" id="rebornCancel" type="button" data-i18n="rebornCancel">再想想</button>
+      <button class="btn solid" id="rebornConfirm" type="button" data-i18n="rebornGo">重新做人</button>
+    </div>
+  </div>
+</div>
+
+<!-- 分享卡 -->
+<div class="overlay" id="shareOverlay">
+  <div class="modal share-modal">
+    <h3 data-i18n="shareTitle">你的浪費紀錄</h3>
+    <img id="shareImg" alt="" width="1200" height="630">
+    <div class="modal-actions">
+      <button class="btn" id="shareClose" type="button" data-i18n="close">關閉</button>
+      <a class="btn solid" id="shareDownload" download="waste-time.png" href="#" data-i18n="saveImage">儲存圖片</a>
+    </div>
+  </div>
 </div>
 
 <!-- 重置確認 -->
@@ -915,7 +1001,20 @@
       frenzyTitle: "摸魚成功！", frenzyMsg: "7 倍浪費狂熱，維持 5 秒！", frenzyLog: "狂熱啟動：7 倍浪費 × 5 秒。", frenzyEnd: "狂熱結束。時間恢復正常流速。",
       resetLog: "進度已重置。一切從零開始浪費。", loadLog: "遊戲載入。開始浪費時間吧。",
       equivTitle: "浪費換算", equivNext: function (v, what) { return "再浪費 " + v + "，就能" + what; },
-      themes: ["原點", "深空", "霓虹玫瑰", "琥珀", "薄荷", "熔岩", "極光", "時間深處"]
+      themes: ["原點", "深空", "霓虹玫瑰", "琥珀", "薄荷", "熔岩", "極光", "時間深處"],
+      bossTitle: "老闆來了！", bossBtn: "假裝認真工作", fakeSheetName: "Q4_報表_final_v7（最終版）.xlsx",
+      fakeCols: ["項目", "Q1", "Q2", "Q3", "Q4", "備註"], fakeRows: ["營收", "成本", "毛利", "專案進度", "會議時數", "待辦", "KPI", "風險", "下一步", "合計"],
+      fakeNotes: ["待確認", "已追蹤", "對齊中", "請參考附件", "下週再議", "同上"],
+      bossWin: function (v) { return "老闆滿意地走了。順便偷到 " + v + "。"; },
+      bossLose: ["「這就是你說的在跑數據？」", "「下午的會議你來報告。」", "「你的螢幕怎麼一直在轉？」", "「這個時鐘是 KPI 嗎？」"],
+      rebornTitle: "重新做人", rebornDesc: "把浪費的時間全部歸零，換一個永久加速。成就會保留。",
+      rebornNow: function (t, m) { return "目前稱號：<b>" + t + "</b> · 永久加速 <b>×" + m + "</b>"; },
+      rebornNeed: function (v) { return "還差 " + v + " 才能重新做人"; }, rebornReady: "重新做人（永久 ×1.5）",
+      rebornConfirmTitle: "確定要重新做人嗎？", rebornConfirmBody: "浪費的時間、浪費器和點擊升級都會歸零；成就留著，之後所有浪費永久 ×1.5。",
+      rebornCancel: "再想想", rebornGo: "重新做人", rebornLog: function (t) { return "重新做人！新稱號：" + t; },
+      titles: ["摸魚新手", "摸魚學徒", "摸魚達人", "摸魚專家", "摸魚大師", "摸魚宗師", "時間仙人"],
+      shareBtn: "存成分享卡", shareTitle: "你的浪費紀錄", close: "關閉", saveImage: "儲存圖片",
+      cardLead: "我認真浪費了", cardSub: "Paul's Tradecraft · 輕科技玩具"
     },
     en: {
       docTitle: "Waste Time", back: "← Back to Paul's Tradecraft", title: "Waste Time", tagline: "A game about wasting time, seriously",
@@ -939,7 +1038,20 @@
       frenzyTitle: "Slacked off!", frenzyMsg: "×7 waste frenzy for 5 seconds!", frenzyLog: "Frenzy on: ×7 waste for 5 s.", frenzyEnd: "Frenzy over. Time flows normally again.",
       resetLog: "Progress reset. Back to wasting from zero.", loadLog: "Game loaded. Start wasting time.",
       equivTitle: "That time could have been", equivNext: function (v, what) { return v + " more and you could have " + what; },
-      themes: ["Origin", "Deep space", "Neon rose", "Amber", "Mint", "Lava", "Aurora", "Deep time"]
+      themes: ["Origin", "Deep space", "Neon rose", "Amber", "Mint", "Lava", "Aurora", "Deep time"],
+      bossTitle: "The boss is coming!", bossBtn: "Look busy!", fakeSheetName: "Q4_report_final_v7_REAL.xlsx",
+      fakeCols: ["Item", "Q1", "Q2", "Q3", "Q4", "Notes"], fakeRows: ["Revenue", "Costs", "Margin", "Project status", "Meeting hours", "To-dos", "KPIs", "Risks", "Next steps", "Total"],
+      fakeNotes: ["TBC", "Following up", "Aligning", "See attachment", "Next week", "Same as above"],
+      bossWin: function (v) { return "The boss nods and walks off. You sneak an extra " + v + "."; },
+      bossLose: ["\u201cSo this is \u2018running the numbers\u2019?\u201d", "\u201cYou're presenting at the afternoon meeting.\u201d", "\u201cWhy is your screen spinning?\u201d", "\u201cIs that clock a KPI?\u201d"],
+      rebornTitle: "Start over, wiser", rebornDesc: "Wipe all wasted time for a permanent speed-up. Achievements stay.",
+      rebornNow: function (t, m) { return "Title: <b>" + t + "</b> · permanent <b>×" + m + "</b>"; },
+      rebornNeed: function (v) { return v + " more to start over"; }, rebornReady: "Start over (permanent ×1.5)",
+      rebornConfirmTitle: "Start over?", rebornConfirmBody: "Wasted time, time-wasters and tap upgrades go back to zero; achievements stay, and every second you waste from now on counts ×1.5.",
+      rebornCancel: "Not yet", rebornGo: "Start over", rebornLog: function (t) { return "Fresh start! New title: " + t; },
+      titles: ["Slacking rookie", "Slacking apprentice", "Slacking pro", "Slacking expert", "Slacking master", "Grandmaster of slacking", "Time immortal"],
+      shareBtn: "Save a share card", shareTitle: "Your waste record", close: "Close", saveImage: "Save image",
+      cardLead: "I seriously wasted", cardSub: "Paul's Tradecraft · Light-tech toys"
     }
   };
   function L() { return I18N[lang]; }
@@ -1049,6 +1161,8 @@
     { id: "slack1",cond: "slack",  target: 1,           title: "摸魚王",       msg: "你抓住了一次靈光一閃。沒白摸。", en: ["Slacking royalty", "You caught a spark of slacking. Worth it."] },
     { id: "fr5",   cond: "frenzy", target: 5,           title: "狂熱常客",     msg: "觸發五次狂熱。時間被你玩弄於股掌之間。", en: ["Frenzy regular", "Five frenzies. Time is putty in your hands."] },
     { id: "lv4",   cond: "level",  target: 4,           title: "漸入佳境",     msg: "進入第 4 關。你開始掌握浪費的藝術。", en: ["Getting the hang of it", "Level 4. You are learning the art of waste."] },
+    { id: "boss5", cond: "boss",   target: 5,           title: "假裝大師",     msg: "騙過老闆五次。演技越來越好了。", en: ["Master of looking busy", "Fooled the boss five times. Award-worthy acting."] },
+    { id: "reborn1", cond: "reborn", target: 1,         title: "重新做人",     msg: "第一次重新做人。這次一定更會浪費。", en: ["Born again", "Your first fresh start. You will waste even better this time."] },
     { id: "lv8",   cond: "level",  target: 8,           title: "時間行者",     msg: "第 8 關。普通人的時間單位已經不夠用了。", en: ["Time walker", "Level 8. Ordinary units of time no longer suffice."] }
   ];
 
@@ -1062,6 +1176,8 @@
     sound: true,
     slack: 0,
     frenzies: 0,
+    rebirths: 0,
+    bossWins: 0,
     ts: Date.now()
   };
 
@@ -1153,8 +1269,12 @@
   function frenzyMult() {
     return frenzy && Date.now() < frenzy.endAt ? FRENZY_MULT : 1;
   }
-  function totalRate() { return baseRate() * levelMult(curLevel) * frenzyMult(); }
-  function clickPower() { return Math.pow(2, state.clickMult) * levelMult(curLevel) * frenzyMult(); }
+  function rebornMult() { return Math.pow(1.5, state.rebirths || 0); }
+  function rebornNeed() { return 86400 * Math.pow(4, state.rebirths || 0); }
+  function titleFor(n) { var t = L().titles; return t[Math.min(n, t.length - 1)]; }
+  function fmtMult(m) { return m >= 100 ? Math.round(m).toLocaleString("en") : String(Math.round(m * 100) / 100); }
+  function totalRate() { return baseRate() * levelMult(curLevel) * frenzyMult() * rebornMult(); }
+  function clickPower() { return Math.pow(2, state.clickMult) * levelMult(curLevel) * frenzyMult() * rebornMult(); }
   function gensOwned() {
     var c = 0;
     for (var i = 0; i < state.gens.length; i++) if (state.gens[i] > 0) c++;
@@ -1265,6 +1385,8 @@
       state.sound = s.sound !== false;
       state.slack = s.slack || 0;
       state.frenzies = s.frenzies || 0;
+      state.rebirths = Number.isSafeInteger(s.rebirths) && s.rebirths > 0 ? s.rebirths : 0;
+      state.bossWins = Number.isSafeInteger(s.bossWins) && s.bossWins > 0 ? s.bossWins : 0;
       if (s.ts && typeof s.ts === "number") {
         var away = (Date.now() - s.ts) / 1000;
         var cap = 8 * 3600;
@@ -1332,6 +1454,8 @@
         case "slack":   hit = state.slack >= a.target; break;
         case "frenzy":  hit = state.frenzies >= a.target; break;
         case "level":   hit = lv >= a.target; break;
+        case "boss":    hit = (state.bossWins || 0) >= a.target; break;
+        case "reborn":  hit = (state.rebirths || 0) >= a.target; break;
       }
       if (hit) {
         state.ach[a.id] = true;
@@ -1593,6 +1717,7 @@
       $("grate-" + i).textContent = "+" + humanize(GENERATORS[i].rate * state.gens[i]) + L().perSec;
     }
     renderEquiv();
+    renderReborn();
   }
 
   /* ================= 主迴圈 ================= */
@@ -1662,6 +1787,8 @@
     state.ach = {};
     state.slack = 0;
     state.frenzies = 0;
+    state.rebirths = 0;
+    state.bossWins = 0;
     if (frenzy) endFrenzy();
     clearTimeout(slackTimer);
     if (slackBubble) { var b = slackBubble; slackBubble = null; clearTimeout(slackTtlTimer); b.remove(); }
@@ -1678,6 +1805,143 @@
   window.addEventListener("beforeunload", save);
 
   /* ================= 啟動 ================= */
+  /* ================= 重新做人 ================= */
+  function renderReborn() {
+    var need = rebornNeed();
+    var ready = state.total >= need;
+    $("rebornNow").innerHTML = L().rebornNow(titleFor(state.rebirths || 0), fmtMult(rebornMult()));
+    $("rebornFill").style.width = Math.min(100, state.total / need * 100).toFixed(1) + "%";
+    var btn = $("rebornBtn");
+    btn.disabled = !ready;
+    btn.textContent = ready ? L().rebornReady : L().rebornNeed(humanize(need - state.total));
+  }
+  $("rebornBtn").addEventListener("click", function () { if (state.total >= rebornNeed()) $("rebornOverlay").classList.add("show"); });
+  $("rebornCancel").addEventListener("click", function () { $("rebornOverlay").classList.remove("show"); });
+  $("rebornOverlay").addEventListener("click", function (e) { if (e.target === e.currentTarget) e.currentTarget.classList.remove("show"); });
+  $("rebornConfirm").addEventListener("click", function () {
+    $("rebornOverlay").classList.remove("show");
+    if (state.total < rebornNeed()) return;
+    state.rebirths = (state.rebirths || 0) + 1;
+    state.total = 0;
+    state.gens = GENERATORS.map(function () { return 0; });
+    state.clickMult = 0;
+    if (frenzy) endFrenzy();
+    curLevel = 1;
+    applyTheme(curLevel);
+    levelUpFlash();
+    sfxLevel();
+    var t = titleFor(state.rebirths);
+    queueBanner(L().rebornTitle + "！", L().rebornNow(t, fmtMult(rebornMult())).replace(/<[^>]+>/g, ""), true);
+    logLine(L().rebornLog(t), true);
+    checkAchievements();
+    save();
+    render();
+  });
+
+  /* ================= 老闆來了 ================= */
+  var BOSS_MS = 2000;
+  var bossTimer = null, bossOn = false;
+  function scheduleBoss(first) {
+    clearTimeout(bossTimer);
+    bossTimer = setTimeout(showBoss, first ? rand(45000, 75000) : rand(70000, 140000));
+  }
+  function buildFakeSheet() {
+    var t = L(), html = '<span class="h"></span>';
+    t.fakeCols.forEach(function (c) { html += '<span class="h">' + c + "</span>"; });
+    t.fakeRows.forEach(function (r, i) {
+      html += '<span class="h">' + (i + 1) + "</span><span>" + r + "</span>";
+      for (var q = 0; q < 4; q++) html += "<span>" + Math.round(rand(120, 9800)).toLocaleString("en") + "</span>";
+      html += "<span>" + t.fakeNotes[i % t.fakeNotes.length] + "</span>";
+    });
+    $("fakeSheetGrid").innerHTML = html;
+    $("fakeSheetName").textContent = t.fakeSheetName;
+  }
+  function showBoss() {
+    var busy = document.hidden || bossOn || frenzy || document.querySelector(".overlay.show");
+    if (busy) { scheduleBoss(false); return; }
+    bossOn = true;
+    var el = $("boss");
+    el.hidden = false;
+    el.style.setProperty("--boss-ms", BOSS_MS + "ms");
+    el.classList.remove("counting"); void el.offsetWidth; el.classList.add("counting");
+    $("bossBtn").focus({ preventScroll: true });
+    tone(220, 0.12, "square", 0.06); tone(180, 0.16, "square", 0.06, 0.14);
+    bossTimer = setTimeout(function () { endBoss(false); }, BOSS_MS);
+  }
+  function endBoss(fooled) {
+    if (!bossOn) return;
+    bossOn = false;
+    clearTimeout(bossTimer);
+    $("boss").hidden = true;
+    if (fooled) {
+      buildFakeSheet();
+      $("fakeSheet").classList.add("show");
+      var gain = Math.max(60, totalRate() * 30);
+      state.bossWins = (state.bossWins || 0) + 1;
+      setTimeout(function () {
+        $("fakeSheet").classList.remove("show");
+        state.total += gain;
+        queueBanner(L().bossTitle, L().bossWin(humanize(gain)), true);
+        logLine(L().bossWin(humanize(gain)));
+        sfxAch();
+        checkAchievements();
+        save();
+        render();
+        checkLevel();
+      }, 1600);
+    } else {
+      var line = L().bossLose[Math.floor(Math.random() * L().bossLose.length)];
+      queueBanner(L().bossTitle, line);
+      logLine(line);
+    }
+    scheduleBoss(false);
+  }
+  $("bossBtn").addEventListener("click", function () { endBoss(true); });
+
+  /* ================= 分享卡 ================= */
+  function plain(html) { return String(html).replace(/<[^>]+>/g, ""); }
+  function makeShareCard() {
+    var css = getComputedStyle(document.body);
+    var bg = css.getPropertyValue("--bg").trim() || "#0b0e12";
+    var panel = css.getPropertyValue("--panel").trim() || "#12171e";
+    var accent = css.getPropertyValue("--accent").trim() || "#a8e63c";
+    var c = document.createElement("canvas");
+    c.width = 1200; c.height = 630;
+    var g = c.getContext("2d");
+    g.fillStyle = bg; g.fillRect(0, 0, 1200, 630);
+    var grad = g.createRadialGradient(980, 120, 20, 980, 120, 520);
+    grad.addColorStop(0, accent + "33"); grad.addColorStop(1, "transparent");
+    g.fillStyle = grad; g.fillRect(0, 0, 1200, 630);
+    g.strokeStyle = accent; g.lineWidth = 3;
+    g.beginPath(); if (g.roundRect) g.roundRect(30, 30, 1140, 570, 28); else g.rect(30, 30, 1140, 570); g.stroke();
+    var font = '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif';
+    g.fillStyle = "#e6edf3"; g.font = "700 30px " + font; g.fillText(L().title, 80, 105);
+    g.textAlign = "right"; g.fillStyle = accent; g.font = "600 24px " + font; g.fillText("apchen1978.github.io/wastetime", 1120, 105); g.textAlign = "left";
+    g.fillStyle = "#8b98a5"; g.font = "500 30px " + font; g.fillText(L().cardLead, 80, 200);
+    g.fillStyle = accent; g.font = "800 110px " + font; g.fillText(humanize(state.total), 80, 320, 1000);
+    var hits = EQUIVS.filter(function (e) { return state.total >= e[0]; }).slice(-2).reverse();
+    g.font = "500 30px " + font; g.fillStyle = "#e6edf3";
+    hits.forEach(function (e, i) {
+      var line = plain((lang === "en" ? e[3] : e[2])(fmtCount(state.total / e[0]), Math.floor(state.total / e[0])));
+      g.fillText((lang === "en" ? "= " : "＝ ") + line, 80, 395 + i * 48, 1000);
+    });
+    if (!hits.length) {
+      var next = EQUIVS[0];
+      g.fillStyle = "#8b98a5";
+      g.fillText(L().equivNext(humanize(next[0] - state.total), lang === "en" ? next[5] : next[4]), 80, 395, 1000);
+    }
+    g.fillStyle = "#8b98a5"; g.font = "600 24px " + font;
+    g.fillText("Lv." + curLevel + " · " + titleFor(state.rebirths || 0) + " · " + L().cardSub, 80, 555, 1040);
+    var url = c.toDataURL("image/png");
+    $("shareImg").src = url;
+    $("shareImg").alt = L().cardLead + " " + humanize(state.total);
+    $("shareDownload").href = url;
+    $("shareOverlay").classList.add("show");
+  }
+  $("shareBtn").addEventListener("click", makeShareCard);
+  $("shareClose").addEventListener("click", function () { $("shareOverlay").classList.remove("show"); });
+  $("shareOverlay").addEventListener("click", function (e) { if (e.target === e.currentTarget) e.currentTarget.classList.remove("show"); });
+
   $("langBtn").addEventListener("click", function () {
     lang = lang === "en" ? "zh" : "en";
     try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* no storage */ }
@@ -1696,6 +1960,7 @@
   setInterval(tick, 100);
   requestAnimationFrame(handLoop);
   scheduleSlack(true);
+  scheduleBoss(true);
 })();
 </script>
 </body>
