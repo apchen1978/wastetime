@@ -190,6 +190,7 @@
   .clock-btn {
     position: relative;
     width: clamp(180px, 40vw, 250px);
+    box-shadow: 0 5px #0b192a, 0 10px 16px #07132480;
     aspect-ratio: 1;
     border-radius: 50%;
     border: 2px solid var(--line);
@@ -221,19 +222,46 @@
     100% { transform: scale(1, 1); }
   }
 
-  .clock-btn svg { position: absolute; inset: 9%; width: 82%; height: 82%; pointer-events: none; }
-  #hands { transition: filter 0.3s ease; transform-origin: 50px 50px; }
+  /* A bevel and a recessed dial, independent of the click/frenzy glow. */
+  .clock-btn::before, .clock-btn::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  @supports not (mask-composite: exclude) { .clock-btn::before { display: none; } }
+  .clock-btn::before {
+    inset: -1px;
+    padding: 5%;
+    background: conic-gradient(from -35deg, #cbecff, #4f7999 13%, #15283e 27%, #76a6bf 41%, #2c4a68 56%, #10263d 70%, #7199b4 88%, #cbecff);
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+  .clock-btn::after {
+    inset: 4.7%;
+    border: 1px solid rgba(var(--accent-rgb), .6);
+    background: linear-gradient(150deg, #fff2, transparent 42%);
+    box-shadow: inset 0 4px 9px #0009, inset 0 -2px 6px rgba(var(--accent-rgb), .14);
+  }
+  .clock-btn svg { position: absolute; inset: 5%; width: 90%; height: 90%; pointer-events: none; }
+  #hands { filter: drop-shadow(0 1px 0.7px #071221); transition: filter 0.3s ease; transform-origin: 50px 50px; }
   #hands.fast { filter: blur(0.7px); }
   #hands.blur { filter: blur(2.2px); }
 
   .clock-btn .label {
     position: absolute;
-    left: 0; right: 0; bottom: 16%;
+    left: 50%; bottom: 26%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    padding: 2px 6px;
+    background: #071524e6;
+    border-radius: 5px;
+    box-shadow: inset 0 1px 2px #0009, 0 1px #ffffff24;
     text-align: center;
     font-family: var(--mono);
     font-size: 11px;
-    letter-spacing: 0.18em;
-    color: var(--dim);
+    letter-spacing: normal;
+    color: var(--text);
     pointer-events: none;
     z-index: 3;
   }
@@ -812,23 +840,37 @@
     <section class="panel sink">
       <button class="clock-btn" id="clockBtn" type="button" aria-label="浪費一秒" data-i18n-aria="clockAria">
         <svg viewBox="0 0 100 100" aria-hidden="true">
-          <circle cx="50" cy="50" r="46" fill="none" stroke="var(--line)" stroke-width="2.5"/>
-          <g stroke="var(--dim)" stroke-opacity="0.72" stroke-width="3">
-            <line x1="50" y1="7"  x2="50" y2="12.5" />
-            <line x1="50" y1="87.5" x2="50" y2="93" />
-            <line x1="7"  y1="50" x2="12.5" y2="50" />
-            <line x1="87.5" y1="50" x2="93" y2="50" />
-            <line x1="19.6" y1="19.6" x2="23.5" y2="23.5" />
-            <line x1="80.4" y1="19.6" x2="76.5" y2="23.5" />
-            <line x1="19.6" y1="80.4" x2="23.5" y2="76.5" />
-            <line x1="80.4" y1="80.4" x2="76.5" y2="76.5" />
+          <defs>
+            <linearGradient id="steel" x2="0.7" y2="1">
+              <stop stop-color="#fff"/><stop offset=".48" stop-color="#badaee"/>
+              <stop offset=".5" stop-color="#6e96b9"/><stop offset="1" stop-color="#d7efff"/>
+            </linearGradient>
+            <path id="hourMark" d="M48.8 6h2.4l-.4 6h-1.6z"/>
+          </defs>
+          <circle cx="50" cy="50" r="43" pathLength="60" fill="none" stroke="var(--dim)"
+                  stroke-width="2" stroke-dasharray=".16 .84" stroke-dashoffset=".08"/>
+          <g fill="url(#steel)">
+            <use href="#hourMark" transform="rotate(0 50 50)" fill="var(--accent)"/>
+            <use href="#hourMark" transform="rotate(30 50 50)"/>
+            <use href="#hourMark" transform="rotate(60 50 50)"/>
+            <use href="#hourMark" transform="rotate(90 50 50)" fill="var(--accent)"/>
+            <use href="#hourMark" transform="rotate(120 50 50)"/>
+            <use href="#hourMark" transform="rotate(150 50 50)"/>
+            <use href="#hourMark" transform="rotate(180 50 50)" fill="var(--accent)"/>
+            <use href="#hourMark" transform="rotate(210 50 50)"/>
+            <use href="#hourMark" transform="rotate(240 50 50)"/>
+            <use href="#hourMark" transform="rotate(270 50 50)" fill="var(--accent)"/>
+            <use href="#hourMark" transform="rotate(300 50 50)"/>
+            <use href="#hourMark" transform="rotate(330 50 50)"/>
           </g>
+          <circle cx="50" cy="50" r="35" fill="none" stroke="var(--dim)" stroke-opacity=".18" stroke-width=".5"/>
           <g id="hands">
-            <line id="hourHand" x1="50" y1="50" x2="50" y2="30" stroke="#e6edf3" stroke-width="3.5" stroke-linecap="round"/>
-            <line id="minHand"  x1="50" y1="50" x2="50" y2="22" stroke="#a8e63c" stroke-width="2.5" stroke-linecap="round"/>
-            <line id="secHand"  x1="50" y1="50" x2="50" y2="16" stroke="#8b98a5" stroke-width="1.6" stroke-linecap="round"/>
+            <path id="hourHand" d="M47.7 51V30l2.3-4 2.3 4v21z" fill="url(#steel)"/>
+            <path id="minHand" d="M48.5 51V20l1.5-4 1.5 4v31z" fill="#ecf9ff"/>
+            <path id="secHand" d="M50 9V58" stroke="var(--accent)" stroke-width="1.2" stroke-linecap="round"/>
           </g>
-          <circle cx="50" cy="50" r="3" fill="#e6edf3"/>
+          <circle cx="50" cy="50" r="4.4" fill="url(#steel)" stroke="#091b2b" stroke-width=".7"/>
+          <circle cx="50" cy="50" r="2.3" fill="var(--accent)" stroke="#17263a" stroke-width="1"/>
         </svg>
         <span class="label" data-i18n="clockLabel">點我浪費 1 秒</span>
         <div class="floaties" id="floaties"></div>
@@ -1770,7 +1812,12 @@
   }
 
   /* ================= 指針：CPS 聯動 ================= */
-  var secDeg = 0, minDeg = 0, hourDeg = 0;
+  var secDeg = 0, minDeg = 60, hourDeg = 305; // 10:10 keeps the hands distinct at rest
+  function drawHands() {
+    secHand.setAttribute("transform", "rotate(" + secDeg + " 50 50)");
+    minHand.setAttribute("transform", "rotate(" + minDeg + " 50 50)");
+    hourHand.setAttribute("transform", "rotate(" + hourDeg + " 50 50)");
+  }
   var lastFrame = null;
   function handLoop(now) {
     requestAnimationFrame(handLoop);
@@ -1784,9 +1831,7 @@
       secDeg = (secDeg + dt * spd) % 360;
       minDeg = (minDeg + dt * spd / 60) % 360;
       hourDeg = (hourDeg + dt * spd / 720) % 360;
-      secHand.setAttribute("transform", "rotate(" + secDeg + " 50 50)");
-      minHand.setAttribute("transform", "rotate(" + minDeg + " 50 50)");
-      hourHand.setAttribute("transform", "rotate(" + hourDeg + " 50 50)");
+      drawHands();
     }
     hands.classList.toggle("fast", spd > 220);
     hands.classList.toggle("blur", spd > 520);
@@ -1989,6 +2034,7 @@
   checkAchievements();
   lastTick = Date.now();
   setInterval(tick, 100);
+  drawHands();
   requestAnimationFrame(handLoop);
   scheduleSlack(true);
   scheduleBoss(true);
