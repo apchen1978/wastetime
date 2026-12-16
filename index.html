@@ -538,13 +538,81 @@
     pointer-events: none;
   }
   .banner.show { transform: translate(-50%, 0); }
-  .banner .b-title {
+  /* Level reward: a short, non-blocking victory lap in the new palette. */
+  .banner.reward {
+    width: min(360px, 92vw);
+    flex-direction: row;
+    gap: 16px;
+    padding: 12px 18px;
+    text-align: left;
+    overflow: hidden;
+    background: linear-gradient(115deg, rgba(var(--accent-rgb), .22), transparent 65%), #101c2d;
+    box-shadow: 0 5px 0 #08121f, 0 12px 32px #0006, inset 0 1px #fff4;
+  }
+  .banner.reward.show::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 38%, #fff3, transparent 62%);
+    animation: shine .65s .38s ease-out both;
+  }
+  @keyframes shine { from { transform: translateX(-105%); } to { transform: translateX(105%); } }
+  .medal { display: none; }
+  .reward .medal {
+    display: grid;
+    place-content: center;
+    flex: 0 0 64px;
+    height: 70px;
+    clip-path: polygon(50% 0, 98% 22%, 98% 73%, 50% 100%, 2% 73%, 2% 22%);
+    background: linear-gradient(145deg, #fff4ae, #ffc551 55%, #ef941e 56%, #ffd572);
+    color: #251702;
+    text-align: center;
+    font: 900 31px/1 var(--mono);
+  }
+  .medal small { font: 800 11px/1.2 var(--mono); letter-spacing: .12em; }
+  .show.reward .medal { animation: medalPop .5s .12s both; }
+  @keyframes medalPop {
+    from { transform: scale(.5) rotate(-16deg); }
+    65% { transform: scale(1.1) rotate(5deg); }
+    to { transform: none; }
+  }
+  .reward .b-title { color: var(--accent); font: 850 17px/1.35 var(--sans); letter-spacing: .03em; }
+  .reward .b-msg { margin-top: 4px; font: 700 14px/1.4 var(--mono); }
+  .reward strong { color: var(--gold); font-size: 19px; }
+  .banner-copy { display: grid; gap: 4px; }
+  @media (max-width: 400px) {
+    .banner.reward { gap: 12px; padding: 10px 12px; }
+    .reward .medal { flex-basis: 55px; height: 61px; font-size: 26px; }
+    .reward .b-title { font-size: 15px; }
+    .reward .b-msg { font-size: 13px; }
+    .reward strong { font-size: 17px; }
+  }
+  .level-rays { position: absolute; inset: 0; pointer-events: none; }
+  .level-rays i {
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 5px; height: 12px;
+    background: var(--accent);
+    border-radius: 2px;
+    animation: ray .72s ease-out both;
+  }
+  .level-rays i:nth-child(even) {
+    background: var(--gold);
+    height: 7px;
+    animation-delay: .09s;
+  }
+  @keyframes ray {
+    from { transform: rotate(var(--angle)) translateY(-38px) scale(.4); opacity: 0; }
+    30%, 58% { opacity: 1; }
+    to { transform: rotate(var(--angle)) translateY(var(--reach)) rotate(100deg); opacity: 0; }
+  }
+  .banner:not(.reward) .b-title {
     font-family: var(--mono);
     font-size: 12px;
     letter-spacing: 0.2em;
     color: var(--accent);
   }
-  .banner .b-msg { font-size: 14px; color: var(--text); }
+  .banner:not(.reward) .b-msg { font-size: 14px; color: var(--text); }
   .banner.gold { border-color: var(--gold); box-shadow: 0 10px 40px rgba(0,0,0,0.5), 0 0 24px rgba(var(--gold-rgb),0.25); }
   .banner.gold .b-title { color: var(--gold); }
 
@@ -852,6 +920,8 @@
 
   /* ---------- 減少動態 ---------- */
   @media (prefers-reduced-motion: reduce) {
+    .banner.reward.show::after { content: none; }
+    .show.reward .medal { animation: none; }
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
@@ -916,6 +986,7 @@
         </svg>
         <span class="label" data-i18n="clockLabel">點我浪費 1 秒</span>
         <span class="label streak" id="streak" aria-hidden="true"></span>
+        <span class="level-rays" id="levelRays" aria-hidden="true"></span>
         <div class="floaties" id="floaties" aria-hidden="true"></div>
       </button>
 
@@ -993,9 +1064,12 @@
 <div class="frenzy-chip" id="frenzyChip"><span data-i18n="frenzy">狂熱 ×7</span> · <span id="frenzyCount">5.0s</span></div>
 
 <!-- 里程碑橫幅 -->
-<div class="banner" id="banner">
-  <span class="b-title" id="bannerTitle"></span>
-  <span class="b-msg" id="bannerMsg"></span>
+<div class="banner" id="banner" role="status" aria-atomic="true">
+  <span class="medal"><small>LV</small><b id="medalLevel"></b></span>
+  <div class="banner-copy">
+    <span class="b-title" id="bannerTitle"></span>
+    <span class="b-msg" id="bannerMsg"></span>
+  </div>
 </div>
 
 <!-- 老闆來了 -->
@@ -1084,8 +1158,7 @@
       units: [[31536000, "年"], [2628000, "月"], [604800, "週"], [86400, "天"], [3600, "小時"], [60, "分鐘"], [1, "秒"]],
       awayTitle: "你不在的期間", awayMsg: function (v) { return "時間又偷偷浪費了 " + v; },
       achLog: function (t, m) { return "成就解鎖：" + t + "（" + m + "）"; },
-      levelTitle: function (n) { return "升級！進入第 " + n + " 關"; },
-      levelMsg: function (m, th) { return "時間流速加倍（×" + m + "）！背景換成「" + th + "」"; },
+      levelTitle: "升級！", levelSpeed: "時間流速",
       levelLog: function (n, th, m) { return "進入第 " + n + " 關「" + th + "」，時間流速 ×" + m + "。"; },
       buyLog: function (name, n) { return "購買「" + name + "」（等級 " + n + "）"; },
       clickLog: function (m) { return "升級「點擊加倍」至 ×" + m; },
@@ -1121,8 +1194,7 @@
       units: [[31536000, "yr"], [2628000, "mo"], [604800, "wk"], [86400, "days"], [3600, "hr"], [60, "min"], [1, "s"]],
       awayTitle: "While you were away", awayMsg: function (v) { return v + " slipped away anyway"; },
       achLog: function (t, m) { return "Achievement: " + t + " (" + m + ")"; },
-      levelTitle: function (n) { return "Level up! Level " + n; },
-      levelMsg: function (m, th) { return "Time now runs ×" + m + "! New backdrop: " + th; },
+      levelTitle: "Level up!", levelSpeed: "Speed",
       levelLog: function (n, th, m) { return "Reached level " + n + " (" + th + "), time ×" + m + "."; },
       buyLog: function (name, n) { return "Bought " + name + " (level " + n + ")"; },
       clickLog: function (m) { return "Double taps upgraded to ×" + m; },
@@ -1278,7 +1350,7 @@
   var sessionStart = Date.now();
   var lastTick = Date.now();
   var bannerTimer = null;
-  var bannerQueue = [];
+  var bannerQueue = [], currentBanner = null;
   var slackTimer = null;
   var slackBubble = null;
   var slackTtlTimer = null;
@@ -1517,12 +1589,22 @@
   function showNextBanner() {
     var item = bannerQueue.shift();
     if (!item) { bannerTimer = null; return; }
+    currentBanner = item;
+    banner.classList.toggle("reward", !!item.level);
     bannerTitle.textContent = item.title;
     bannerMsg.textContent = item.msg;
     banner.classList.toggle("gold", !!item.gold);
+    if (item.level) {
+      $("medalLevel").textContent = item.level;
+      var mult = document.createElement("strong");
+      mult.textContent = "×" + levelMult(item.level);
+      bannerMsg.appendChild(mult);
+    } else if (!item.resumed) {
+      sfxAch();
+    }
     banner.classList.add("show");
-    sfxAch();
     bannerTimer = setTimeout(function () {
+      currentBanner = null;
       banner.classList.remove("show");
       bannerTimer = setTimeout(showNextBanner, 350);
     }, 2600);
@@ -1571,15 +1653,43 @@
     void levelFlash.offsetWidth;
     levelFlash.classList.add("go");
   }
+  function celebrateLevel(previous, theme) {
+    // Give the level priority without losing an achievement already on screen.
+    clearTimeout(bannerTimer);
+    if (currentBanner && !currentBanner.level) {
+      currentBanner.resumed = true;
+      bannerQueue.unshift(currentBanner);
+    }
+    bannerQueue.unshift({
+      level: curLevel,
+      title: L().levelTitle + " " + theme,
+      msg: L().levelSpeed + " ×" + levelMult(previous) + " → "
+    });
+    showNextBanner();
+    sfxLevel();
+    if (reducedMotion.matches) return;
+    levelUpFlash();
+    var rays = $("levelRays");
+    rays.textContent = "";
+    rays.style.setProperty("--reach", -(clockBtn.offsetWidth / 2 + 34) + "px");
+    for (var i = 0; i < 16; i++) {
+      var ray = document.createElement("i");
+      ray.style.setProperty("--angle", (i * 22.5 + 11.25) + "deg");
+      rays.appendChild(ray);
+    }
+  }
+  $("levelRays").addEventListener("animationend", function (e) {
+    if (e.animationName === "ray") e.target.remove();
+  });
+
   function checkLevel() {
     var lv = levelFrom(state.total);
     if (lv > curLevel) {
+      var previous = curLevel;
       curLevel = lv;
       applyTheme(curLevel);
-      levelUpFlash();
-      sfxLevel();
       var themeName = L().themes[Math.min(curLevel, 8) - 1];
-      queueBanner(L().levelTitle(curLevel), L().levelMsg(levelMult(curLevel), themeName));
+      celebrateLevel(previous, themeName);
       logLine(L().levelLog(curLevel, themeName, levelMult(curLevel)));
       totalEl.classList.remove("bigpop");
       void totalEl.offsetWidth;
@@ -1861,8 +1971,8 @@
       state.total += rate * dt;
       save();
       render();
-      checkAchievements();
       checkLevel();
+      checkAchievements();
     } else {
       render();
     }
@@ -2015,13 +2125,12 @@
       setTimeout(function () {
         $("fakeSheet").classList.remove("show");
         state.total += gain;
+        checkLevel();
         queueBanner(L().bossTitle, L().bossWin(humanize(gain)), true);
         logLine(L().bossWin(humanize(gain)));
-        sfxAch();
         checkAchievements();
         save();
         render();
-        checkLevel();
       }, 1600);
     } else {
       var line = L().bossLose[Math.floor(Math.random() * L().bossLose.length)];
