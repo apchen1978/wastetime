@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#0a0d12" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230a0d12' stroke='%23a8e63c' stroke-width='2'/%3E%3Cpath d='M16 8v8l5 3' fill='none' stroke='%23e6edf3' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E" />
 <title>浪費時間 | 一個認真浪費時間的遊戲</title>
 <style>
   /* ============================================================
@@ -379,6 +380,7 @@
     border: none;
     border-radius: 999px;
     padding: 8px 14px;
+    min-height: 44px;
     cursor: pointer;
     white-space: nowrap;
     transition: transform 0.07s ease, filter 0.12s ease, background 0.4s ease, color 0.4s ease, border 0.4s ease, box-shadow 0.4s ease, border-radius 0.4s ease;
@@ -722,6 +724,14 @@
     .frenzy-chip { top: auto; bottom: 18px; right: 12px; }
   }
 
+  .back-bar { margin-bottom: 6px; font-size: 12px; letter-spacing: 0.06em; }
+  .back-bar a { display: inline-block; padding: 6px 0; color: var(--dim); text-decoration: none; }
+  .back-bar a:hover { color: var(--text); }
+  @media (max-width: 520px) {
+    .brand { flex-direction: column; align-items: flex-start; gap: 2px; }
+    .brand .tagline { white-space: normal; }
+  }
+
   /* ---------- 減少動態 ---------- */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -734,6 +744,7 @@
 </head>
 <body>
 <div class="wrap">
+  <nav class="back-bar"><a href="https://apchen1978.github.io/signal-rift-typing-demo/">← Gaming World</a></nav>
   <header>
     <div class="brand">
       <h1>浪費時間</h1>
@@ -780,7 +791,7 @@
       <div class="chip-row">
         <span class="chip level-chip">關卡 <b class="accent" id="levelChip">Lv.1</b> · 時間 <b id="levelMultChip">×1</b></span>
         <span class="chip">累計點擊 <b id="chipClicks">0</b></span>
-        <span class="chip">升級 <b id="chipGens">0</b> / 11</span>
+        <span class="chip">升級 <b id="chipGens">0 / 11</b></span>
         <span class="chip">成就 <b class="accent" id="chipAch">0</b> / <b id="chipAchTotal">17</b></span>
       </div>
     </section>
@@ -809,7 +820,7 @@
       <section class="panel">
         <h2><span class="dot">●</span> 統計</h2>
         <div class="stats-grid">
-          <div class="stat"><div class="k">本日浪費（本次）</div><div class="v accent" id="statSession">0 秒</div></div>
+          <div class="stat"><div class="k">本次浪費</div><div class="v accent" id="statSession">0 秒</div></div>
           <div class="stat"><div class="k">總點擊</div><div class="v" id="statClicks">0</div></div>
           <div class="stat"><div class="k">每秒產量</div><div class="v accent" id="statRate">0 秒</div></div>
         </div>
@@ -1354,6 +1365,29 @@
     var hi = first ? SLACK_FIRST_MAX : SLACK_MAX;
     slackTimer = setTimeout(spawnSlack, rand(lo, hi));
   }
+  // Place the bubble in the clock panel (left or right margin), clamped to the viewport,
+  // so it never sits on top of the shop buttons. Falls back to the old random spot.
+  function placeSlack(b) {
+    var sink = document.querySelector(".sink");
+    if (!sink) return;
+    var r = sink.getBoundingClientRect(), bw = b.offsetWidth, bh = b.offsetHeight;
+    var top = Math.max(r.top, 64) + 8, bottom = Math.min(r.bottom, window.innerHeight) - bh - 8;
+    if (bottom <= top || r.width < bw + 16) return;
+    var left = Math.random() < 0.5 ? r.left + 8 + rand(0, 14) : r.right - bw - 8 - rand(0, 14);
+    var y0 = top, y1 = bottom;
+    var clock = document.getElementById("clockBtn");
+    if (clock) {
+      var c = clock.getBoundingClientRect();
+      if (left < c.right && left + bw > c.left) {
+        // would sit on the clock horizontally: use the free band above or below it
+        var above = [top, Math.min(bottom, c.top - bh - 8)], below = [Math.max(top, c.bottom + 8), bottom];
+        var free = [above, below].filter(function (a) { return a[1] > a[0]; });
+        if (free.length) { var pick = free[Math.floor(Math.random() * free.length)]; y0 = pick[0]; y1 = pick[1]; }
+      }
+    }
+    b.style.left = left.toFixed(0) + "px";
+    b.style.top = rand(y0, y1).toFixed(0) + "px";
+  }
   function spawnSlack() {
     if (slackBubble || document.hidden) { scheduleSlack(false); return; }
     var b = document.createElement("div");
@@ -1370,6 +1404,7 @@
       dismissSlack(true);
     });
     document.body.appendChild(b);
+    placeSlack(b);
     slackBubble = b;
     sfxSlack();
     slackTtlTimer = setTimeout(function () { dismissSlack(false); }, SLACK_TTL);
