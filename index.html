@@ -16,13 +16,13 @@
      ============================================================ */
 
   :root {
-    --bg:        #0a0d12;
-    --panel:     #11161d;
-    --panel-2:   #161d26;
-    --line:      #222c3a;
-    --line-soft: #1a2230;
+    --bg:        #152536;
+    --panel:     #1b3044;
+    --panel-2:   #243d54;
+    --line:      #43617c;
+    --line-soft: #30495f;
     --text:      #e6edf3;
-    --dim:       #8b98a5;
+    --dim:       #b7c6d6;
     --accent:    #a8e63c;
     --accent-rgb:168, 230, 60;
     --accent-ink:#0a0d12;
@@ -41,8 +41,8 @@
 
   body {
     background:
-      radial-gradient(1200px 600px at 80% -10%, rgba(var(--accent-rgb), 0.07), transparent 60%),
-      radial-gradient(900px 500px at 0% 110%, rgba(var(--accent-rgb), 0.05), transparent 55%),
+      radial-gradient(1200px 600px at 80% -10%, rgba(var(--accent-rgb), 0.11), transparent 60%),
+      radial-gradient(900px 500px at 0% 110%, rgba(91, 178, 255, 0.15), transparent 55%),
       var(--bg);
     background-attachment: fixed;
     color: var(--text);
@@ -194,7 +194,7 @@
     border-radius: 50%;
     border: 2px solid var(--line);
     background:
-      radial-gradient(circle at 32% 28%, #1a2330, #0e131b 70%);
+      radial-gradient(circle at 32% 28%, #304e66, #112436 70%);
     cursor: pointer;
     transition: transform 0.06s ease, border-color 0.4s ease, box-shadow 0.4s ease, background 0.4s ease;
     -webkit-tap-highlight-color: transparent;
@@ -395,7 +395,7 @@
   .buy:active { transform: scale(0.93); }
   .buy:disabled {
     background: #232c38;
-    color: #5c6a78;
+    color: #9dacbc;
     cursor: not-allowed;
     filter: none;
   }
@@ -592,12 +592,12 @@
      Lv5 薄荷 / Lv6 熔岩 / Lv7 極光 / Lv8+ 時間深處
      ============================================================ */
 
-  /* --- Lv1 原點：墨黑 × 酸綠（預設） --- */
+  /* --- Lv1 原點：墨藍 × 酸綠（預設） --- */
   body { --accent: #a8e63c; --accent-rgb: 168, 230, 60; --accent-ink: #0a0d12; }
 
   /* --- Lv2 深空：深夜藍 × 電光青 --- */
   body.theme-2 {
-    --bg: #060a16; --panel: #0b1220; --panel-2: #101a2c; --line: #1c2c44; --line-soft: #142038;
+    --bg: #101d38; --panel: #182b47; --panel-2: #1e3957; --line: #355579; --line-soft: #294563;
     --accent: #4dd8ff; --accent-rgb: 77, 216, 255; --accent-ink: #04121c;
     background:
       radial-gradient(1200px 600px at 20% -10%, rgba(77,216,255,0.10), transparent 60%),
@@ -613,7 +613,7 @@
 
   /* --- Lv3 霓虹玫瑰：暗紅 × 霓虹玫瑰 --- */
   body.theme-3 {
-    --bg: #140a10; --panel: #1c0f16; --panel-2: #241322; --line: #40203a; --line-soft: #2e1628;
+    --bg: #27172b; --panel: #341f35; --panel-2: #432840; --line: #704064; --line-soft: #533250;
     --accent: #ff6b9d; --accent-rgb: 255, 107, 157; --accent-ink: #1c030c;
     background:
       radial-gradient(1000px 600px at 80% 0%, rgba(255,107,157,0.10), transparent 60%),
@@ -635,7 +635,7 @@
 
   /* --- Lv4 琥珀：焦糖暗 × 琥珀橙 --- */
   body.theme-4 {
-    --bg: #120b06; --panel: #1a1108; --panel-2: #221707; --line: #4a3418; --line-soft: #33240e;
+    --bg: #291c15; --panel: #35271c; --panel-2: #443326; --line: #705132; --line-soft: #55402a;
     --accent: #ffa14d; --accent-rgb: 255, 161, 77; --accent-ink: #1c0f02;
     background:
       radial-gradient(1100px 600px at 50% -10%, rgba(255,161,77,0.10), transparent 60%),
@@ -651,7 +651,7 @@
 
   /* --- Lv5 薄荷：深綠 × 薄荷 --- */
   body.theme-5 {
-    --bg: #081410; --panel: #0d1c15; --panel-2: #12241b; --line: #1f4432; --line-soft: #16301f;
+    --bg: #102921; --panel: #19372e; --panel-2: #214436; --line: #39684f; --line-soft: #2c5142;
     --accent: #5ef0a8; --accent-rgb: 94, 240, 168; --accent-ink: #032012;
     background:
       radial-gradient(1100px 600px at 15% -10%, rgba(94,240,168,0.09), transparent 60%),
@@ -673,7 +673,7 @@
 
   /* --- Lv6 熔岩：炭黑 × 熔岩紅 --- */
   body.theme-6 {
-    --bg: #120708; --panel: #1a0b0c; --panel-2: #24100f; --line: #4a1f1c; --line-soft: #33130f;
+    --bg: #2a151a; --panel: #381e23; --panel-2: #45282a; --line: #78423c; --line-soft: #582f31;
     --accent: #ff5d5d; --accent-rgb: 255, 93, 93; --accent-ink: #1e0203;
     background:
       radial-gradient(1200px 700px at 50% 0%, rgba(255,93,93,0.10), transparent 60%),
@@ -689,7 +689,7 @@
 
   /* --- Lv7 極光：深冰藍 × 極光青 --- */
   body.theme-7 {
-    --bg: #071018; --panel: #0b1622; --panel-2: #101d2c; --line: #1d3a52; --line-soft: #142a3c;
+    --bg: #0c2535; --panel: #133448; --panel-2: #1d4257; --line: #35657c; --line-soft: #295063;
     --accent: #8be9ff; --accent-rgb: 139, 233, 255; --accent-ink: #03141c;
     background:
       radial-gradient(900px 500px at 20% 20%, rgba(139,233,255,0.10), transparent 55%),
@@ -705,7 +705,7 @@
 
   /* --- Lv8+ 時間深處：墨金 × 純金 --- */
   body.theme-8 {
-    --bg: #0d0a04; --panel: #161006; --panel-2: #1e1608; --line: #4a3a14; --line-soft: #33280c;
+    --bg: #241c12; --panel: #33271a; --panel-2: #41331f; --line: #71562a; --line-soft: #553e23;
     --accent: #ffc857; --accent-rgb: 255, 200, 87; --accent-ink: #1a1402;
     background:
       radial-gradient(1000px 600px at 50% -10%, rgba(255,200,87,0.12), transparent 60%),
@@ -812,8 +812,8 @@
     <section class="panel sink">
       <button class="clock-btn" id="clockBtn" type="button" aria-label="浪費一秒" data-i18n-aria="clockAria">
         <svg viewBox="0 0 100 100" aria-hidden="true">
-          <circle cx="50" cy="50" r="46" fill="none" stroke="#222c3a" stroke-width="2.5"/>
-          <g stroke="#2c3a4d" stroke-width="3">
+          <circle cx="50" cy="50" r="46" fill="none" stroke="var(--line)" stroke-width="2.5"/>
+          <g stroke="var(--dim)" stroke-opacity="0.72" stroke-width="3">
             <line x1="50" y1="7"  x2="50" y2="12.5" />
             <line x1="50" y1="87.5" x2="50" y2="93" />
             <line x1="7"  y1="50" x2="12.5" y2="50" />
