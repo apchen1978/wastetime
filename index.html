@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#0a0d12" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230a0d12' stroke='%23a8e63c' stroke-width='2'/%3E%3Cpath d='M16 8v8l5 3' fill='none' stroke='%23e6edf3' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E" />
 <title>浪費時間 | 一個認真浪費時間的遊戲</title>
 <style>
   /* ============================================================
@@ -379,6 +380,7 @@
     border: none;
     border-radius: 999px;
     padding: 8px 14px;
+    min-height: 44px;
     cursor: pointer;
     white-space: nowrap;
     transition: transform 0.07s ease, filter 0.12s ease, background 0.4s ease, color 0.4s ease, border 0.4s ease, box-shadow 0.4s ease, border-radius 0.4s ease;
@@ -835,7 +837,7 @@
       <div class="chip-row">
         <span class="chip level-chip"><span data-i18n="level">關卡</span> <b class="accent" id="levelChip">Lv.1</b> · <span data-i18n="speed">時間</span> <b id="levelMultChip">×1</b></span>
         <span class="chip"><span data-i18n="clicks">累計點擊</span> <b id="chipClicks">0</b></span>
-        <span class="chip"><span data-i18n="upgrades">升級</span> <b id="chipGens">0</b> / 11</span>
+        <span class="chip"><span data-i18n="upgrades">升級</span> <b id="chipGens">0 / 11</b></span>
         <span class="chip"><span data-i18n="achievements">成就</span> <b class="accent" id="chipAch">0</b> / <b id="chipAchTotal">17</b></span>
       </div>
 
@@ -878,7 +880,7 @@
       <section class="panel">
         <h2><span class="dot">●</span> <span data-i18n="statsTitle">統計</span></h2>
         <div class="stats-grid">
-          <div class="stat"><div class="k" data-i18n="statSession">本日浪費（本次）</div><div class="v accent" id="statSession">0 秒</div></div>
+          <div class="stat"><div class="k" data-i18n="statSession">本次浪費</div><div class="v accent" id="statSession">0 秒</div></div>
           <div class="stat"><div class="k" data-i18n="statClicks">總點擊</div><div class="v" id="statClicks">0</div></div>
           <div class="stat"><div class="k" data-i18n="statRate">每秒產量</div><div class="v accent" id="statRate">0 秒</div></div>
         </div>
@@ -986,7 +988,7 @@
       level: "關卡", speed: "時間", clicks: "累計點擊", upgrades: "升級", achievements: "成就",
       boosterTitle: "時間加速器（點擊）", clickMultName: "點擊加倍", clickMultDesc: "每一下都更用力地浪費", cost: "花費",
       clickNow: function (v) { return "目前每次 +" + v; }, wastersTitle: "時間浪費器", perSec: "/秒", genBase: function (r) { return "+" + r + " 秒/秒"; },
-      statsTitle: "統計", statSession: "本日浪費（本次）", statClicks: "總點擊", statRate: "每秒產量", logTitle: "浪費日誌",
+      statsTitle: "統計", statSession: "本次浪費", statClicks: "總點擊", statRate: "每秒產量", logTitle: "浪費日誌",
       footer: "浪費時間 v0.4 · 資料只存在這台裝置的瀏覽器", frenzy: "狂熱 ×7",
       resetTitle: "確定要重置嗎？", resetBody: "所有浪費的時間、升級與成就都會歸零。這是最終決定，無法復原。", cancel: "取消", resetAll: "重置全部",
       units: [[31536000, "年"], [2628000, "月"], [604800, "週"], [86400, "天"], [3600, "小時"], [60, "分鐘"], [1, "秒"]],
@@ -1624,6 +1626,29 @@
     var hi = first ? SLACK_FIRST_MAX : SLACK_MAX;
     slackTimer = setTimeout(spawnSlack, rand(lo, hi));
   }
+  // Place the bubble in the clock panel (left or right margin), clamped to the viewport,
+  // so it never sits on top of the shop buttons. Falls back to the old random spot.
+  // (From wastetime #4, another session's review of the mini games, 2026-12-17.)
+  function placeSlack(b) {
+    var sink = document.querySelector(".sink");
+    if (!sink) return;
+    var r = sink.getBoundingClientRect(), bw = b.offsetWidth, bh = b.offsetHeight;
+    var top = Math.max(r.top, 64) + 8, bottom = Math.min(r.bottom, window.innerHeight) - bh - 8;
+    if (bottom <= top || r.width < bw + 16) return;
+    var left = Math.random() < 0.5 ? r.left + 8 + rand(0, 14) : r.right - bw - 8 - rand(0, 14);
+    var y0 = top, y1 = bottom;
+    var clock = document.getElementById("clockBtn");
+    if (clock) {
+      var c = clock.getBoundingClientRect();
+      if (left < c.right && left + bw > c.left) {
+        var above = [top, Math.min(bottom, c.top - bh - 8)], below = [Math.max(top, c.bottom + 8), bottom];
+        var free = [above, below].filter(function (a) { return a[1] > a[0]; });
+        if (free.length) { var pick = free[Math.floor(Math.random() * free.length)]; y0 = pick[0]; y1 = pick[1]; }
+      }
+    }
+    b.style.left = left.toFixed(0) + "px";
+    b.style.top = rand(y0, y1).toFixed(0) + "px";
+  }
   function spawnSlack() {
     if (slackBubble || document.hidden) { scheduleSlack(false); return; }
     var b = document.createElement("div");
@@ -1640,6 +1665,7 @@
       dismissSlack(true);
     });
     document.body.appendChild(b);
+    placeSlack(b);
     slackBubble = b;
     sfxSlack();
     slackTtlTimer = setTimeout(function () { dismissSlack(false); }, SLACK_TTL);
