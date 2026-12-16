@@ -712,12 +712,34 @@
   body.theme-8 .clock-btn:hover { border-color: var(--accent); box-shadow: 0 0 30px rgba(255,200,87,0.35); }
   body.theme-8 .buy { background: linear-gradient(180deg, #ffd97a, #f0a92e); box-shadow: 0 2px 16px rgba(255,200,87,0.3); }
 
+  /* ---------- 2026-12-17: way back to the portfolio, language switch, roomier lists, equivalents ---------- */
+  .topline { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .back-link { color: var(--dim); font-size: 13px; text-decoration: none; letter-spacing: 0.02em; }
+  .back-link:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+  .lang-btn { min-width: 52px; }
+  .brand { flex-wrap: wrap; row-gap: 2px; }
+  .brand .tagline { white-space: normal; overflow: visible; }
+  .buy em { font-style: normal; }
+  @media (min-width: 781px) {
+    .gen-list { max-height: none; overflow: visible; padding-right: 0; }
+    .sink { position: sticky; top: 16px; align-self: start; }
+  }
+  .equiv { width: 100%; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line-soft); }
+  .equiv h2 { margin-bottom: 12px; }
+  .equiv-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .equiv-list li { display: flex; align-items: baseline; gap: 10px; padding: 10px 12px; border: 1px solid var(--line-soft); border-radius: 10px; background: var(--panel-2); font-size: 14px; color: var(--text); }
+  .equiv-list li .e-icon { font-size: 18px; flex: none; }
+  .equiv-list li b { color: var(--accent); font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .equiv-list li.next { border-style: dashed; color: var(--dim); }
+  .banner:not(.show) { visibility: hidden; transition: transform 0.4s ease, visibility 0s linear 0.4s; }
+
   /* ---------- 行動版 ---------- */
   @media (max-width: 780px) {
     main { grid-template-columns: 1fr; }
     .controls { order: 2; }
     .sink { order: 1; }
     .gen-list { max-height: 300px; }
+    header { flex-wrap: wrap; }
     .stats-grid { grid-template-columns: repeat(3, 1fr); }
     .frenzy-chip { top: auto; bottom: 18px; right: 12px; }
   }
@@ -734,21 +756,25 @@
 </head>
 <body>
 <div class="wrap">
+  <nav class="topline" aria-label="Paul's Tradecraft">
+    <a class="back-link" id="backLink" href="https://paulstradecraft.com/?lang=zh#garage-branch-light-tech" data-i18n="back">← 回 Paul's Tradecraft 作品集</a>
+    <button class="btn lang-btn" id="langBtn" type="button" lang="en">EN</button>
+  </nav>
   <header>
     <div class="brand">
-      <h1>浪費時間</h1>
-      <span class="tagline">一個認真浪費時間的遊戲</span>
+      <h1 data-i18n="title">浪費時間</h1>
+      <span class="tagline" data-i18n="tagline">一個認真浪費時間的遊戲</span>
     </div>
     <div class="head-actions">
       <button class="btn" id="soundBtn" type="button">音效：開</button>
-      <button class="btn danger" id="resetBtn" type="button">重置進度</button>
+      <button class="btn danger" id="resetBtn" type="button" data-i18n="reset">重置進度</button>
     </div>
   </header>
 
   <main>
     <!-- 左：時間水槽 -->
     <section class="panel sink">
-      <button class="clock-btn" id="clockBtn" type="button" aria-label="浪費一秒">
+      <button class="clock-btn" id="clockBtn" type="button" aria-label="浪費一秒" data-i18n-aria="clockAria">
         <svg viewBox="0 0 100 100" aria-hidden="true">
           <circle cx="50" cy="50" r="46" fill="none" stroke="#222c3a" stroke-width="2.5"/>
           <g stroke="#2c3a4d" stroke-width="3">
@@ -768,68 +794,73 @@
           </g>
           <circle cx="50" cy="50" r="3" fill="#e6edf3"/>
         </svg>
-        <span class="label">點我浪費 1 秒</span>
+        <span class="label" data-i18n="clockLabel">點我浪費 1 秒</span>
         <div class="floaties" id="floaties"></div>
       </button>
 
       <div class="readout">
         <div class="total" id="totalReadout">0 秒</div>
-        <div class="meta">每秒自動浪費 <b id="rateReadout">0 秒</b> · 每次點擊 <b id="clickReadout">1 秒</b></div>
+        <div class="meta"><span data-i18n="autoRate">每秒自動浪費</span> <b id="rateReadout">0 秒</b> · <span data-i18n="perClick">每次點擊</span> <b id="clickReadout">1 秒</b></div>
       </div>
 
       <div class="chip-row">
-        <span class="chip level-chip">關卡 <b class="accent" id="levelChip">Lv.1</b> · 時間 <b id="levelMultChip">×1</b></span>
-        <span class="chip">累計點擊 <b id="chipClicks">0</b></span>
-        <span class="chip">升級 <b id="chipGens">0</b> / 11</span>
-        <span class="chip">成就 <b class="accent" id="chipAch">0</b> / <b id="chipAchTotal">17</b></span>
+        <span class="chip level-chip"><span data-i18n="level">關卡</span> <b class="accent" id="levelChip">Lv.1</b> · <span data-i18n="speed">時間</span> <b id="levelMultChip">×1</b></span>
+        <span class="chip"><span data-i18n="clicks">累計點擊</span> <b id="chipClicks">0</b></span>
+        <span class="chip"><span data-i18n="upgrades">升級</span> <b id="chipGens">0</b> / 11</span>
+        <span class="chip"><span data-i18n="achievements">成就</span> <b class="accent" id="chipAch">0</b> / <b id="chipAchTotal">17</b></span>
+      </div>
+
+      <div class="equiv" aria-live="polite">
+        <h2><span class="dot">●</span> <span data-i18n="equivTitle">浪費換算</span></h2>
+        <ul class="equiv-list" id="equivList"></ul>
       </div>
     </section>
 
     <!-- 右：升級 + 統計 -->
     <aside class="controls">
       <section class="panel">
-        <h2><span class="dot">●</span> 時間加速器（點擊）</h2>
+        <h2><span class="dot">●</span> <span data-i18n="boosterTitle">時間加速器（點擊）</span></h2>
         <div class="gen-list">
           <div class="gen" id="gen-click">
             <div class="g-main">
-              <div class="g-name">點擊加倍 <span class="count" id="clickMultCount">×1</span></div>
-              <div class="g-desc">每一下都更用力地浪費</div>
+              <div class="g-name"><span data-i18n="clickMultName">點擊加倍</span> <span class="count" id="clickMultCount">×1</span></div>
+              <div class="g-desc" data-i18n="clickMultDesc">每一下都更用力地浪費</div>
               <div class="g-rate" id="clickMultRate">目前每次 +1 秒</div>
             </div>
-            <button class="buy" type="button" data-buy="clickMult">花費 <span id="clickMultCost">50</span></button>
+            <button class="buy" type="button" data-buy="clickMult"><em data-i18n="cost">花費</em> <span id="clickMultCost">50</span></button>
           </div>
         </div>
       </section>
 
       <section class="panel">
-        <h2><span class="dot">●</span> 時間浪費器</h2>
+        <h2><span class="dot">●</span> <span data-i18n="wastersTitle">時間浪費器</span></h2>
         <div class="gen-list" id="genList"></div>
       </section>
 
       <section class="panel">
-        <h2><span class="dot">●</span> 統計</h2>
+        <h2><span class="dot">●</span> <span data-i18n="statsTitle">統計</span></h2>
         <div class="stats-grid">
-          <div class="stat"><div class="k">本日浪費（本次）</div><div class="v accent" id="statSession">0 秒</div></div>
-          <div class="stat"><div class="k">總點擊</div><div class="v" id="statClicks">0</div></div>
-          <div class="stat"><div class="k">每秒產量</div><div class="v accent" id="statRate">0 秒</div></div>
+          <div class="stat"><div class="k" data-i18n="statSession">本日浪費（本次）</div><div class="v accent" id="statSession">0 秒</div></div>
+          <div class="stat"><div class="k" data-i18n="statClicks">總點擊</div><div class="v" id="statClicks">0</div></div>
+          <div class="stat"><div class="k" data-i18n="statRate">每秒產量</div><div class="v accent" id="statRate">0 秒</div></div>
         </div>
       </section>
     </aside>
   </main>
 
   <section class="panel log-panel">
-    <h2><span class="dot">●</span> 浪費日誌</h2>
+    <h2><span class="dot">●</span> <span data-i18n="logTitle">浪費日誌</span></h2>
     <div class="log-list" id="logList"></div>
   </section>
 
-  <footer>浪費時間 v0.3 · 資料存於本機瀏覽器</footer>
+  <footer data-i18n="footer">浪費時間 v0.4 · 資料只存在這台裝置的瀏覽器</footer>
 </div>
 
 <!-- 升級過場光爆 -->
 <div class="level-flash" id="levelFlash"></div>
 
 <!-- 狂熱計時 -->
-<div class="frenzy-chip" id="frenzyChip">狂熱 ×7 · <span id="frenzyCount">5.0s</span></div>
+<div class="frenzy-chip" id="frenzyChip"><span data-i18n="frenzy">狂熱 ×7</span> · <span id="frenzyCount">5.0s</span></div>
 
 <!-- 里程碑橫幅 -->
 <div class="banner" id="banner">
@@ -840,11 +871,11 @@
 <!-- 重置確認 -->
 <div class="overlay" id="overlay">
   <div class="modal">
-    <h3>確定要重置嗎？</h3>
-    <p>所有浪費的時間、升級與成就都會歸零。這是最終決定，無法復原。</p>
+    <h3 data-i18n="resetTitle">確定要重置嗎？</h3>
+    <p data-i18n="resetBody">所有浪費的時間、升級與成就都會歸零。這是最終決定，無法復原。</p>
     <div class="modal-actions">
-      <button class="btn" id="cancelReset" type="button">取消</button>
-      <button class="btn solid-danger" id="confirmReset" type="button">重置全部</button>
+      <button class="btn" id="cancelReset" type="button" data-i18n="cancel">取消</button>
+      <button class="btn solid-danger" id="confirmReset" type="button" data-i18n="resetAll">重置全部</button>
     </div>
   </div>
 </div>
@@ -853,20 +884,129 @@
 (function () {
   "use strict";
 
+  /* ================= 語言 ================= */
+  var LANG_KEY = "wastetime.lang";
+  var lang = (function () {
+    var q = new URLSearchParams(location.search).get("lang");
+    if (q === "en" || q === "zh") return q;
+    try { var s = localStorage.getItem(LANG_KEY); if (s === "en" || s === "zh") return s; } catch (e) { /* no storage */ }
+    return "zh";
+  })();
+  var I18N = {
+    zh: {
+      docTitle: "浪費時間", back: "← 回 Paul's Tradecraft 作品集", title: "浪費時間", tagline: "一個認真浪費時間的遊戲",
+      soundOn: "音效：開", soundOff: "音效：關", reset: "重置進度", langBtn: "EN",
+      clockAria: "浪費一秒", clockLabel: "點我浪費 1 秒", wasted: "已浪費", autoRate: "每秒自動浪費", perClick: "每次點擊",
+      level: "關卡", speed: "時間", clicks: "累計點擊", upgrades: "升級", achievements: "成就",
+      boosterTitle: "時間加速器（點擊）", clickMultName: "點擊加倍", clickMultDesc: "每一下都更用力地浪費", cost: "花費",
+      clickNow: function (v) { return "目前每次 +" + v; }, wastersTitle: "時間浪費器", perSec: "/秒", genBase: function (r) { return "+" + r + " 秒/秒"; },
+      statsTitle: "統計", statSession: "本日浪費（本次）", statClicks: "總點擊", statRate: "每秒產量", logTitle: "浪費日誌",
+      footer: "浪費時間 v0.4 · 資料只存在這台裝置的瀏覽器", frenzy: "狂熱 ×7",
+      resetTitle: "確定要重置嗎？", resetBody: "所有浪費的時間、升級與成就都會歸零。這是最終決定，無法復原。", cancel: "取消", resetAll: "重置全部",
+      units: [[31536000, "年"], [2628000, "月"], [604800, "週"], [86400, "天"], [3600, "小時"], [60, "分鐘"], [1, "秒"]],
+      awayTitle: "你不在的期間", awayMsg: function (v) { return "時間又偷偷浪費了 " + v; },
+      achLog: function (t, m) { return "成就解鎖：" + t + "（" + m + "）"; },
+      levelTitle: function (n) { return "升級！進入第 " + n + " 關"; },
+      levelMsg: function (m, th) { return "時間流速加倍（×" + m + "）！背景換成「" + th + "」"; },
+      levelLog: function (n, th, m) { return "進入第 " + n + " 關「" + th + "」，時間流速 ×" + m + "。"; },
+      buyLog: function (name, n) { return "購買「" + name + "」（等級 " + n + "）"; },
+      clickLog: function (m) { return "升級「點擊加倍」至 ×" + m; },
+      slackLabel: "摸魚", slackHint: "點我：7 倍狂熱 ×5 秒", slackLog: "摸到一顆靈光一閃。",
+      frenzyTitle: "摸魚成功！", frenzyMsg: "7 倍浪費狂熱，維持 5 秒！", frenzyLog: "狂熱啟動：7 倍浪費 × 5 秒。", frenzyEnd: "狂熱結束。時間恢復正常流速。",
+      resetLog: "進度已重置。一切從零開始浪費。", loadLog: "遊戲載入。開始浪費時間吧。",
+      equivTitle: "浪費換算", equivNext: function (v, what) { return "再浪費 " + v + "，就能" + what; },
+      themes: ["原點", "深空", "霓虹玫瑰", "琥珀", "薄荷", "熔岩", "極光", "時間深處"]
+    },
+    en: {
+      docTitle: "Waste Time", back: "← Back to Paul's Tradecraft", title: "Waste Time", tagline: "A game about wasting time, seriously",
+      soundOn: "Sound: on", soundOff: "Sound: off", reset: "Reset", langBtn: "中文",
+      clockAria: "Waste a second", clockLabel: "Tap to waste 1 s", wasted: "wasted", autoRate: "Auto", perClick: "Per tap",
+      level: "Level", speed: "Speed", clicks: "Taps", upgrades: "Upgrades", achievements: "Achievements",
+      boosterTitle: "Tap booster", clickMultName: "Double taps", clickMultDesc: "Every tap wastes harder", cost: "Cost",
+      clickNow: function (v) { return "Now +" + v + " per tap"; }, wastersTitle: "Time-wasters", perSec: "/s", genBase: function (r) { return "+" + r + " s/s"; },
+      statsTitle: "Stats", statSession: "This session", statClicks: "Total taps", statRate: "Per second", logTitle: "Waste log",
+      footer: "Waste Time v0.4 · saved only in this browser", frenzy: "Frenzy ×7",
+      resetTitle: "Reset everything?", resetBody: "All wasted time, upgrades and achievements go back to zero. This cannot be undone.", cancel: "Cancel", resetAll: "Reset all",
+      units: [[31536000, "yr"], [2628000, "mo"], [604800, "wk"], [86400, "days"], [3600, "hr"], [60, "min"], [1, "s"]],
+      awayTitle: "While you were away", awayMsg: function (v) { return v + " slipped away anyway"; },
+      achLog: function (t, m) { return "Achievement: " + t + " (" + m + ")"; },
+      levelTitle: function (n) { return "Level up! Level " + n; },
+      levelMsg: function (m, th) { return "Time now runs ×" + m + "! New backdrop: " + th; },
+      levelLog: function (n, th, m) { return "Reached level " + n + " (" + th + "), time ×" + m + "."; },
+      buyLog: function (name, n) { return "Bought " + name + " (level " + n + ")"; },
+      clickLog: function (m) { return "Double taps upgraded to ×" + m; },
+      slackLabel: "Slack off", slackHint: "Tap: ×7 frenzy for 5 s", slackLog: "Caught a spark of slacking.",
+      frenzyTitle: "Slacked off!", frenzyMsg: "×7 waste frenzy for 5 seconds!", frenzyLog: "Frenzy on: ×7 waste for 5 s.", frenzyEnd: "Frenzy over. Time flows normally again.",
+      resetLog: "Progress reset. Back to wasting from zero.", loadLog: "Game loaded. Start wasting time.",
+      equivTitle: "That time could have been", equivNext: function (v, what) { return v + " more and you could have " + what; },
+      themes: ["Origin", "Deep space", "Neon rose", "Amber", "Mint", "Lava", "Aurora", "Deep time"]
+    }
+  };
+  function L() { return I18N[lang]; }
+
+  /* What the wasted time could have been instead. [seconds, icon, zh count line, en count line, zh "next" phrase, en "next" phrase] */
+  var EQUIVS = [
+    [180, "🍜", function (n) { return "煮好 <b>" + n + "</b> 碗泡麵"; }, function (n, k) { return "<b>" + n + "</b> " + (k < 2 ? "cup" : "cups") + " of instant noodles"; }, "煮好一碗泡麵", "made a cup of instant noodles"],
+    [2700, "📺", function (n) { return "看完 <b>" + n + "</b> 集追劇"; }, function (n, k) { return "<b>" + n + "</b> " + (k < 2 ? "episode" : "episodes") + " of a show"; }, "看完一集追劇", "watched one episode"],
+    [5400, "🚄", function (n) { return "坐 <b>" + n + "</b> 趟台北到高雄的高鐵"; }, function (n, k) { return "<b>" + n + "</b> high-speed train " + (k < 2 ? "ride" : "rides") + ", Taipei to Kaohsiung"; }, "坐一趟台北到高雄的高鐵", "ridden the train from Taipei to Kaohsiung"],
+    [7200, "🎬", function (n) { return "看完 <b>" + n + "</b> 部電影"; }, function (n, k) { return "<b>" + n + "</b> " + (k < 2 ? "movie" : "movies"); }, "看完一部電影", "watched a movie"],
+    [28800, "😴", function (n) { return "睡 <b>" + n + "</b> 個好覺"; }, function (n, k) { return "<b>" + n + "</b> good " + (k < 2 ? "night" : "nights") + " of sleep"; }, "睡一個好覺", "had a good night's sleep"],
+    [57600, "✈️", function (n) { return "飛 <b>" + n + "</b> 趟台北到紐約"; }, function (n, k) { return "<b>" + n + "</b> " + (k < 2 ? "flight" : "flights") + " from Taipei to New York"; }, "飛一趟台北到紐約", "flown from Taipei to New York"],
+    [5256000, "🏖️", function (n) { return "過完 <b>" + n + "</b> 個暑假"; }, function (n, k) { return "<b>" + n + "</b> summer " + (k < 2 ? "holiday" : "holidays"); }, "過完一個暑假", "had a whole summer holiday"],
+    [31536000, "🌍", function (n) { return "陪地球繞太陽 <b>" + n + "</b> 圈"; }, function (n, k) { return "<b>" + n + "</b> " + (k < 2 ? "trip" : "trips") + " around the sun"; }, "陪地球繞太陽一圈", "gone once around the sun"]
+  ];
+  function fmtCount(n) {
+    if (n >= 1e6) return lang === "en" ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : (n / 1e4).toFixed(0) + " 萬";
+    if (n >= 1e4 && lang === "zh") return (n / 1e4).toFixed(1).replace(/\.0$/, "") + " 萬";
+    return Math.floor(n).toLocaleString(lang === "en" ? "en" : "zh-Hant");
+  }
+  var lastEquivKey = "";
+  function renderEquiv() {
+    var t = state.total;
+    var hits = EQUIVS.filter(function (e) { return t >= e[0]; }).slice(-3).reverse();
+    var next = EQUIVS.filter(function (e) { return t < e[0]; })[0];
+    var key = lang + "|" + hits.map(function (e) { return Math.floor(t / e[0]); }).join(",") + "|" + (next ? next[0] + ":" + humanize(next[0] - t) : "");
+    if (key === lastEquivKey) return;
+    lastEquivKey = key;
+    var html = hits.map(function (e) {
+      return '<li><span class="e-icon" aria-hidden="true">' + e[1] + "</span><span>" + (lang === "en" ? e[3] : e[2])(fmtCount(t / e[0]), Math.floor(t / e[0])) + "</span></li>";
+    }).join("");
+    if (next) html += '<li class="next"><span class="e-icon" aria-hidden="true">' + next[1] + "</span><span>" + L().equivNext(humanize(next[0] - t), lang === "en" ? next[5] : next[4]) + "</span></li>";
+    $("equivList").innerHTML = html;
+  }
+
+  function applyLang() {
+    var t = L();
+    document.documentElement.lang = lang === "en" ? "en" : "zh-Hant";
+    document.title = t.docTitle;
+    document.querySelectorAll("[data-i18n]").forEach(function (el) { var v = t[el.dataset.i18n]; if (typeof v === "string") el.textContent = v; });
+    document.querySelectorAll("[data-i18n-aria]").forEach(function (el) { el.setAttribute("aria-label", t[el.dataset.i18nAria]); });
+    var langBtn = $("langBtn");
+    langBtn.textContent = t.langBtn;
+    langBtn.setAttribute("lang", lang === "en" ? "zh-Hant" : "en");
+    $("backLink").href = "https://paulstradecraft.com/?lang=" + lang + "#garage-branch-light-tech";
+    soundBtn.textContent = state.sound ? t.soundOn : t.soundOff;
+    buildGens();
+    applyTheme(curLevel);
+    lastEquivKey = "";
+    lastShownTotal = "";
+    render();
+  }
+
   /* ================= 資料 ================= */
   var SAVE_KEY = "wastetime.save.v1";
 
   var GENERATORS = [
-    { id: "daze",   name: "發呆",        desc: "什麼都不做，時間就過去了",  base: 15,  rate: 1 },
-    { id: "phone",  name: "滑手機",      desc: "不知不覺就兩小時",          base: 120, rate: 5 },
-    { id: "binge",  name: "追劇",        desc: "再看一集就好",              base: 700, rate: 20 },
-    { id: "traffic",name: "通勤塞車",    desc: "卡在路上，動彈不得",        base: 3600, rate: 60 },
-    { id: "meeting",name: "無意義會議",  desc: "每週例行，與你無關",        base: 18000, rate: 240 },
-    { id: "night",  name: "熬夜修仙",    desc: "天亮再說",                  base: 90000, rate: 1000 },
-    { id: "shorts", name: "刷短影音",    desc: "最後一個就好",              base: 420000, rate: 5000 },
-    { id: "surf",   name: "網路閒逛",    desc: "我只是查個東西",            base: 2000000, rate: 20000 },
-    { id: "daze2",  name: "人生迷惘",    desc: "我在思考人生的意義",        base: 10000000, rate: 100000 },
-    { id: "hole",   name: "時間黑洞",    desc: "連光都逃不出來",            base: 50000000, rate: 1000000 }
+    { id: "daze",   name: "發呆",        desc: "什麼都不做，時間就過去了",  base: 15,  rate: 1, en: ["Spacing out", "Do nothing, and time slips by"] },
+    { id: "phone",  name: "滑手機",      desc: "不知不覺就兩小時",          base: 120, rate: 5, en: ["Scrolling your phone", "Two hours, just like that"] },
+    { id: "binge",  name: "追劇",        desc: "再看一集就好",              base: 700, rate: 20, en: ["Binge-watching", "Just one more episode"] },
+    { id: "traffic",name: "通勤塞車",    desc: "卡在路上，動彈不得",        base: 3600, rate: 60, en: ["Stuck in traffic", "Going nowhere, slowly"] },
+    { id: "meeting",name: "無意義會議",  desc: "每週例行，與你無關",        base: 18000, rate: 240, en: ["Pointless meetings", "Every week, never about you"] },
+    { id: "night",  name: "熬夜修仙",    desc: "天亮再說",                  base: 90000, rate: 1000, en: ["Staying up too late", "Sleep can wait till dawn"] },
+    { id: "shorts", name: "刷短影音",    desc: "最後一個就好",              base: 420000, rate: 5000, en: ["Short videos", "Just the last one"] },
+    { id: "surf",   name: "網路閒逛",    desc: "我只是查個東西",            base: 2000000, rate: 20000, en: ["Wandering the web", "I was only looking something up"] },
+    { id: "daze2",  name: "人生迷惘",    desc: "我在思考人生的意義",        base: 10000000, rate: 100000, en: ["Existential drift", "Pondering the meaning of life"] },
+    { id: "hole",   name: "時間黑洞",    desc: "連光都逃不出來",            base: 50000000, rate: 1000000, en: ["Time black hole", "Not even light escapes"] }
   ];
 
   var CLICK_MULT_BASE = 50;
@@ -891,26 +1031,25 @@
     3153600000,    // Lv9  100 年
     31536000000    // Lv10 1000 年
   ];
-  var THEME_NAMES = ["原點", "深空", "霓虹玫瑰", "琥珀", "薄荷", "熔岩", "極光", "時間深處"];
 
   var ACHIEVEMENTS = [
-    { id: "t1m",   cond: "time",   target: 60,          title: "浪費 1 分鐘", msg: "一分鐘過去了。你不會想把它要回來的，對吧？" },
-    { id: "t1h",   cond: "time",   target: 3600,        title: "浪費 1 小時", msg: "一小時過去了。這下真的回不來了。" },
-    { id: "t1d",   cond: "time",   target: 86400,       title: "浪費 1 天",   msg: "一天過去了。你獲得了……空虛。" },
-    { id: "t1w",   cond: "time",   target: 604800,      title: "浪費 1 週",   msg: "一週過去了。你的朋友開始擔心你了。" },
-    { id: "t1mo",  cond: "time",   target: 2628000,     title: "浪費 1 月",   msg: "一個月過去了。時間成了你的藝術品。" },
-    { id: "t1y",   cond: "time",   target: 31536000,    title: "浪費 1 年",   msg: "一年過去了。歡迎成為時間藝術家。" },
-    { id: "c100",  cond: "clicks", target: 100,         title: "指尖大師",     msg: "點擊一百次。手指很有毅力。" },
-    { id: "c1k",   cond: "clicks", target: 1000,        title: "點擊狂人",     msg: "一千次點擊。鍵盤開始冒煙。" },
-    { id: "c10k",  cond: "clicks", target: 10000,       title: "人類點擊器",   msg: "一萬次。你已與滑鼠合一。" },
-    { id: "g5",    cond: "gens",   target: 5,           title: "菜鳥時間藝術家", msg: "擁有五種浪費器。萬丈高樓平地起。" },
-    { id: "g10",   cond: "gens",   target: 10,          title: "時間魔王",     msg: "十種浪費器全開。時間在你面前低頭。" },
-    { id: "rate",  cond: "rate",   target: 100000,      title: "時間本身",     msg: "每秒十萬秒。你已經不是人類了。" },
-    { id: "play",  cond: "session",target: 600,         title: "真愛無敵",     msg: "連續玩十分鐘。這遊戲才是你的本命。" },
-    { id: "slack1",cond: "slack",  target: 1,           title: "摸魚王",       msg: "你抓住了一次靈光一閃。沒白摸。" },
-    { id: "fr5",   cond: "frenzy", target: 5,           title: "狂熱常客",     msg: "觸發五次狂熱。時間被你玩弄於股掌之間。" },
-    { id: "lv4",   cond: "level",  target: 4,           title: "漸入佳境",     msg: "進入第 4 關。你開始掌握浪費的藝術。" },
-    { id: "lv8",   cond: "level",  target: 8,           title: "時間行者",     msg: "第 8 關。普通人的時間單位已經不夠用了。" }
+    { id: "t1m",   cond: "time",   target: 60,          title: "浪費 1 分鐘", msg: "一分鐘過去了。你不會想把它要回來的，對吧？", en: ["1 minute wasted", "A minute gone. You don't want it back, do you?"] },
+    { id: "t1h",   cond: "time",   target: 3600,        title: "浪費 1 小時", msg: "一小時過去了。這下真的回不來了。", en: ["1 hour wasted", "An hour gone. That one is not coming back."] },
+    { id: "t1d",   cond: "time",   target: 86400,       title: "浪費 1 天",   msg: "一天過去了。你獲得了……空虛。", en: ["1 day wasted", "A day gone. You gained... emptiness."] },
+    { id: "t1w",   cond: "time",   target: 604800,      title: "浪費 1 週",   msg: "一週過去了。你的朋友開始擔心你了。", en: ["1 week wasted", "A week gone. Your friends are getting worried."] },
+    { id: "t1mo",  cond: "time",   target: 2628000,     title: "浪費 1 月",   msg: "一個月過去了。時間成了你的藝術品。", en: ["1 month wasted", "A month gone. Time has become your art."] },
+    { id: "t1y",   cond: "time",   target: 31536000,    title: "浪費 1 年",   msg: "一年過去了。歡迎成為時間藝術家。", en: ["1 year wasted", "A year gone. Welcome, time artist."] },
+    { id: "c100",  cond: "clicks", target: 100,         title: "指尖大師",     msg: "點擊一百次。手指很有毅力。", en: ["Fingertip master", "100 taps. Your finger has grit."] },
+    { id: "c1k",   cond: "clicks", target: 1000,        title: "點擊狂人",     msg: "一千次點擊。鍵盤開始冒煙。", en: ["Tap maniac", "1,000 taps. The mouse is starting to smoke."] },
+    { id: "c10k",  cond: "clicks", target: 10000,       title: "人類點擊器",   msg: "一萬次。你已與滑鼠合一。", en: ["Human autoclicker", "10,000 taps. You and the mouse are one."] },
+    { id: "g5",    cond: "gens",   target: 5,           title: "菜鳥時間藝術家", msg: "擁有五種浪費器。萬丈高樓平地起。", en: ["Rookie time artist", "Five kinds of time-wasters. Every empire starts small."] },
+    { id: "g10",   cond: "gens",   target: 10,          title: "時間魔王",     msg: "十種浪費器全開。時間在你面前低頭。", en: ["Lord of lost time", "All ten time-wasters running. Time bows to you."] },
+    { id: "rate",  cond: "rate",   target: 100000,      title: "時間本身",     msg: "每秒十萬秒。你已經不是人類了。", en: ["Time itself", "100,000 seconds per second. You are no longer human."] },
+    { id: "play",  cond: "session",target: 600,         title: "真愛無敵",     msg: "連續玩十分鐘。這遊戲才是你的本命。", en: ["True devotion", "Ten minutes straight. This game is your calling."] },
+    { id: "slack1",cond: "slack",  target: 1,           title: "摸魚王",       msg: "你抓住了一次靈光一閃。沒白摸。", en: ["Slacking royalty", "You caught a spark of slacking. Worth it."] },
+    { id: "fr5",   cond: "frenzy", target: 5,           title: "狂熱常客",     msg: "觸發五次狂熱。時間被你玩弄於股掌之間。", en: ["Frenzy regular", "Five frenzies. Time is putty in your hands."] },
+    { id: "lv4",   cond: "level",  target: 4,           title: "漸入佳境",     msg: "進入第 4 關。你開始掌握浪費的藝術。", en: ["Getting the hang of it", "Level 4. You are learning the art of waste."] },
+    { id: "lv8",   cond: "level",  target: 8,           title: "時間行者",     msg: "第 8 關。普通人的時間單位已經不夠用了。", en: ["Time walker", "Level 8. Ordinary units of time no longer suffice."] }
   ];
 
   /* ================= 狀態 ================= */
@@ -956,22 +1095,25 @@
   /* ================= 工具 ================= */
   function humanize(sec) {
     sec = Math.max(0, sec);
-    var units = [
-      [31536000, "年"], [2628000, "月"], [604800, "週"], [86400, "天"],
-      [3600, "小時"], [60, "分鐘"], [1, "秒"]
-    ];
+    var units = L().units;
     for (var i = 0; i < units.length; i++) {
       if (sec >= units[i][0]) {
         var v = sec / units[i][0];
         var digits = v >= 100 ? 0 : (v >= 10 ? 1 : 2);
-        if (units[i][0] === 1) return Math.floor(v) + " 秒";
+        if (units[i][0] === 1) return Math.floor(v) + " " + units[units.length - 1][1];
         return v.toFixed(digits) + " " + units[i][1];
       }
     }
-    return "0 秒";
+    return "0 " + L().units[L().units.length - 1][1];
   }
 
   function fmtCost(n) {
+    if (lang === "en") {
+      if (n >= 1e9) return (n / 1e9).toFixed(1).replace(/\.0$/, "") + "B";
+      if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M";
+      if (n >= 1e4) return (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K";
+      return Math.ceil(n).toLocaleString("en");
+    }
     if (n >= 1e8) return (n / 1e8).toFixed(1).replace(/\.0$/, "") + " 億";
     if (n >= 1e4) return (n / 1e4).toFixed(1).replace(/\.0$/, "") + " 萬";
     return Math.ceil(n).toLocaleString("zh-Hant");
@@ -981,6 +1123,10 @@
     return "+" + Math.round(n).toLocaleString("zh-Hant") + "s";
   }
 
+  function genName(g) { return lang === "en" ? g.en[0] : g.name; }
+  function genDesc(g) { return lang === "en" ? g.en[1] : g.desc; }
+  function achTitle(a) { return lang === "en" ? a.en[0] : a.title; }
+  function achMsg(a) { return lang === "en" ? a.en[1] : a.msg; }
   function rand(min, max) { return min + Math.random() * (max - min); }
 
   function genCost(idx) {
@@ -1127,7 +1273,7 @@
           var gain = Math.min(away, cap) * baseRate() * levelMult(lv);
           if (gain > 0.5) {
             state.total += gain;
-            queueBanner("你不在的期間", "時間又偷偷浪費了 " + humanize(gain));
+            queueBanner(L().awayTitle, L().awayMsg(humanize(gain)));
           }
         }
       }
@@ -1190,8 +1336,8 @@
       if (hit) {
         state.ach[a.id] = true;
         unlocked++;
-        logLine("成就解鎖：" + a.title + "（" + a.msg + "）", true);
-        queueBanner(a.title, a.msg);
+        logLine(L().achLog(achTitle(a), achMsg(a)), true);
+        queueBanner(achTitle(a), achMsg(a));
       }
     }
     if (unlocked) save();
@@ -1216,9 +1362,9 @@
       applyTheme(curLevel);
       levelUpFlash();
       sfxLevel();
-      var themeName = THEME_NAMES[Math.min(curLevel, 8) - 1];
-      queueBanner("升級！進入第 " + curLevel + " 關", "時間流速加倍（×" + levelMult(curLevel) + "）！背景換成「" + themeName + "」");
-      logLine("進入第 " + curLevel + " 關「" + themeName + "」，時間流速 ×" + levelMult(curLevel) + "。");
+      var themeName = L().themes[Math.min(curLevel, 8) - 1];
+      queueBanner(L().levelTitle(curLevel), L().levelMsg(levelMult(curLevel), themeName));
+      logLine(L().levelLog(curLevel, themeName, levelMult(curLevel)));
       totalEl.classList.remove("bigpop");
       void totalEl.offsetWidth;
       totalEl.classList.add("bigpop");
@@ -1239,7 +1385,7 @@
       main.className = "g-main";
       var name = document.createElement("div");
       name.className = "g-name";
-      name.appendChild(document.createTextNode(g.name));
+      name.appendChild(document.createTextNode(genName(g) + " "));
       var count = document.createElement("span");
       count.className = "count";
       count.id = "gcnt-" + idx;
@@ -1247,18 +1393,18 @@
       name.appendChild(count);
       var desc = document.createElement("div");
       desc.className = "g-desc";
-      desc.textContent = g.desc;
+      desc.textContent = genDesc(g);
       var rate = document.createElement("div");
       rate.className = "g-rate";
       rate.id = "grate-" + idx;
-      rate.textContent = "+" + g.rate + " 秒/秒";
+      rate.textContent = L().genBase(g.rate);
       main.appendChild(name); main.appendChild(desc); main.appendChild(rate);
 
       var buy = document.createElement("button");
       buy.className = "buy";
       buy.type = "button";
       buy.dataset.buy = "gen:" + idx;
-      buy.innerHTML = "花費 <span id=\"gcost-" + idx + "\"></span>";
+      buy.innerHTML = "<em>" + L().cost + "</em> <span id=\"gcost-" + idx + "\"></span>";
       buy.addEventListener("click", function () { buyGen(idx); });
 
       row.appendChild(main); row.appendChild(buy);
@@ -1273,7 +1419,7 @@
     state.gens[idx]++;
     sfxBuy();
     flashBuy('[data-buy="gen:' + idx + '"]');
-    logLine("購買「" + GENERATORS[idx].name + "」（等級 " + state.gens[idx] + "）");
+    logLine(L().buyLog(genName(GENERATORS[idx]), state.gens[idx]));
     save();
     render();
     checkLevel();
@@ -1285,7 +1431,7 @@
     state.clickMult++;
     sfxBuy();
     flashBuy('[data-buy="clickMult"]');
-    logLine("升級「點擊加倍」至 ×" + Math.pow(2, state.clickMult));
+    logLine(L().clickLog(Math.pow(2, state.clickMult)));
     save();
     render();
     checkLevel();
@@ -1360,8 +1506,8 @@
     b.className = "slack-bubble";
     b.innerHTML =
       '<span class="b-orb"></span>' +
-      '<span class="b-label">摸魚</span>' +
-      '<span class="b-hint">點我：7 倍狂熱 ×5 秒</span>';
+      '<span class="b-label">' + L().slackLabel + '</span>' +
+      '<span class="b-hint">' + L().slackHint + '</span>';
     b.style.left = rand(4, 78).toFixed(1) + "vw";
     b.style.top = rand(14, 76).toFixed(1) + "vh";
     b.addEventListener("click", function (ev) {
@@ -1382,7 +1528,7 @@
     b.classList.add("dying");
     setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 450);
     scheduleSlack(false);
-    if (hit) logLine("摸到一顆靈光一閃。");
+    if (hit) logLine(L().slackLog);
   }
   function triggerFrenzy() {
     ensureAudio();
@@ -1391,8 +1537,8 @@
     document.body.classList.add("frenzy");
     frenzyChip.classList.add("show");
     sfxFrenzy();
-    queueBanner("摸魚成功！", "7 倍浪費狂熱，維持 5 秒！", true);
-    logLine("狂熱啟動：7 倍浪費 × 5 秒。");
+    queueBanner(L().frenzyTitle, L().frenzyMsg, true);
+    logLine(L().frenzyLog);
     checkAchievements();
     save();
   }
@@ -1401,7 +1547,7 @@
     document.body.classList.remove("frenzy");
     frenzyChip.classList.remove("show");
     sfxFrenzyEnd();
-    logLine("狂熱結束。時間恢復正常流速。");
+    logLine(L().frenzyEnd);
   }
 
   /* ================= 渲染 ================= */
@@ -1409,7 +1555,7 @@
   function render() {
     var rate = totalRate();
     var shown = humanize(state.total);
-    totalEl.innerHTML = shown + "<small> 已浪費</small>";
+    totalEl.innerHTML = shown + "<small> " + L().wasted + "</small>";
     if (shown !== lastShownTotal) {
       totalEl.classList.remove("tick");
       void totalEl.offsetWidth;
@@ -1418,7 +1564,7 @@
     }
     rateEl.textContent = humanize(rate);
     clickEl.textContent = humanize(clickPower());
-    chipClicks.textContent = state.clicks.toLocaleString("zh-Hant");
+    chipClicks.textContent = state.clicks.toLocaleString(lang === "en" ? "en" : "zh-Hant");
     var gensTotal = GENERATORS.length + 1;
     var gensOwnedTotal = gensOwned() + (state.clickMult > 0 ? 1 : 0);
     chipGens.textContent = gensOwnedTotal + " / " + gensTotal;
@@ -1426,7 +1572,7 @@
     for (var k in state.ach) if (state.ach[k]) achCount++;
     chipAch.textContent = achCount;
     statSession.textContent = humanize((Date.now() - sessionStart) / 1000);
-    statClicks.textContent = state.clicks.toLocaleString("zh-Hant");
+    statClicks.textContent = state.clicks.toLocaleString(lang === "en" ? "en" : "zh-Hant");
     statRate.textContent = humanize(rate);
 
     var cmCost = clickMultCost();
@@ -1434,7 +1580,7 @@
     cmBtn.disabled = state.total < cmCost;
     cmBtn.querySelector("span").textContent = fmtCost(cmCost);
     $("clickMultCount").textContent = "×" + Math.pow(2, state.clickMult);
-    $("clickMultRate").textContent = "目前每次 +" + humanize(clickPower());
+    $("clickMultRate").textContent = L().clickNow(humanize(clickPower()));
 
     for (var i = 0; i < GENERATORS.length; i++) {
       var c = genCost(i);
@@ -1444,8 +1590,9 @@
       var cnt = $("gcnt-" + i);
       cnt.textContent = "×" + state.gens[i];
       cnt.classList.toggle("hot", state.gens[i] > 0);
-      $("grate-" + i).textContent = "+" + humanize(GENERATORS[i].rate * state.gens[i]) + "/秒";
+      $("grate-" + i).textContent = "+" + humanize(GENERATORS[i].rate * state.gens[i]) + L().perSec;
     }
+    renderEquiv();
   }
 
   /* ================= 主迴圈 ================= */
@@ -1500,7 +1647,7 @@
   soundBtn.addEventListener("click", function () {
     ensureAudio();
     state.sound = !state.sound;
-    soundBtn.textContent = state.sound ? "音效：開" : "音效：關";
+    soundBtn.textContent = state.sound ? L().soundOn : L().soundOff;
     save();
     tone(500, 0.06, "square", 0.05);
   });
@@ -1520,7 +1667,7 @@
     if (slackBubble) { var b = slackBubble; slackBubble = null; clearTimeout(slackTtlTimer); b.remove(); }
     curLevel = 1;
     applyTheme(curLevel);
-    logLine("進度已重置。一切從零開始浪費。");
+    logLine(L().resetLog);
     save();
     render();
     scheduleSlack(true);
@@ -1531,13 +1678,19 @@
   window.addEventListener("beforeunload", save);
 
   /* ================= 啟動 ================= */
+  $("langBtn").addEventListener("click", function () {
+    lang = lang === "en" ? "zh" : "en";
+    try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* no storage */ }
+    var u = new URL(location.href);
+    u.searchParams.set("lang", lang);
+    history.replaceState(null, "", u);
+    applyLang();
+  });
+
   load();
-  soundBtn.textContent = state.sound ? "音效：開" : "音效：關";
-  buildGens();
   curLevel = levelFrom(state.total);
-  applyTheme(curLevel);
-  render();
-  logLine("遊戲載入。開始浪費時間吧。");
+  applyLang();
+  logLine(L().loadLog);
   checkAchievements();
   lastTick = Date.now();
   setInterval(tick, 100);
