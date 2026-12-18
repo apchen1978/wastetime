@@ -905,6 +905,18 @@
   .share-modal { width: min(560px, 100%); }
   .share-modal img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); margin-bottom: 14px; }
   .share-modal .btn { text-decoration: none; display: inline-flex; align-items: center; }
+  /* MG visits (2026-12-18): the desk pet from the portfolio peeks in from a side now and then. */
+  .mg-peek { position: fixed; bottom: 18vh; z-index: 70; width: 92px; height: 100px; padding: 0; border: 0; background: none; cursor: pointer; transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+  .mg-peek img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); pointer-events: none; }
+  .mg-peek.left { left: 0; transform: translateX(-110%) rotate(14deg); }
+  .mg-peek.right { right: 0; transform: translateX(110%) rotate(-14deg); }
+  .mg-peek.in.left { transform: translateX(-34%) rotate(14deg); }
+  .mg-peek.in.right { transform: translateX(34%) rotate(-14deg); }
+  .mg-peek.in:hover.left { transform: translateX(-24%) rotate(10deg); }
+  .mg-peek.in:hover.right { transform: translateX(24%) rotate(-10deg); }
+  .mg-bubble { position: fixed; bottom: calc(18vh + 104px); z-index: 71; max-width: 230px; padding: 10px 14px; border-radius: 14px; background: var(--panel-2); border: 1px solid var(--accent); color: var(--text); font-size: 14px; line-height: 1.5; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+  .mg-bubble.left { left: 14px; } .mg-bubble.right { right: 14px; }
+  .mg-bubble a { display: inline-block; margin-top: 4px; color: var(--accent); font-size: 13px; }
   .banner:not(.show) { visibility: hidden; transition: transform 0.4s ease, visibility 0s linear 0.4s; }
 
   /* ---------- 行動版 ---------- */
@@ -1179,7 +1191,9 @@
       rebornCancel: "再想想", rebornGo: "重新做人", rebornLog: function (t) { return "重新做人！新稱號：" + t; },
       titles: ["摸魚新手", "摸魚學徒", "摸魚達人", "摸魚專家", "摸魚大師", "摸魚宗師", "時間仙人"],
       shareBtn: "存成分享卡", shareTitle: "你的浪費紀錄", close: "關閉", saveImage: "儲存圖片",
-      cardLead: "我認真浪費了", cardSub: "Paul's Tradecraft · 輕科技玩具"
+      cardLead: "我認真浪費了", cardSub: "Paul's Tradecraft · 輕科技玩具",
+      mgAria: "MG 從旁邊探頭", mgLines: ["一起摸魚吧～", "我也在浪費時間喔", "噓，老闆好像在附近", "你的時鐘好好玩", "這裡比我的書桌還舒服"],
+      mgGift: function (v) { return "MG 陪你摸了一下魚：+" + v; }, mgLink: "去找 MG 玩 ↗"
     },
     en: {
       docTitle: "Waste Time", back: "← Back to Paul's Tradecraft", title: "Waste Time", tagline: "A game about wasting time, seriously",
@@ -1215,7 +1229,9 @@
       rebornCancel: "Not yet", rebornGo: "Start over", rebornLog: function (t) { return "Fresh start! New title: " + t; },
       titles: ["Slacking rookie", "Slacking apprentice", "Slacking pro", "Slacking expert", "Slacking master", "Grandmaster of slacking", "Time immortal"],
       shareBtn: "Save a share card", shareTitle: "Your waste record", close: "Close", saveImage: "Save image",
-      cardLead: "I seriously wasted", cardSub: "Paul's Tradecraft · Light-tech toys"
+      cardLead: "I seriously wasted", cardSub: "Paul's Tradecraft · Light-tech toys",
+      mgAria: "MG peeking in", mgLines: ["Let's slack off together~", "I'm wasting time too", "Shh, the boss might be near", "Your clock looks fun", "Comfier than my desk"],
+      mgGift: function (v) { return "MG slacked off with you: +" + v; }, mgLink: "Go see MG ↗"
     }
   };
   function L() { return I18N[lang]; }
@@ -1326,6 +1342,7 @@
     { id: "fr5",   cond: "frenzy", target: 5,           title: "狂熱常客",     msg: "觸發五次狂熱。時間被你玩弄於股掌之間。", en: ["Frenzy regular", "Five frenzies. Time is putty in your hands."] },
     { id: "lv4",   cond: "level",  target: 4,           title: "漸入佳境",     msg: "進入第 4 關。你開始掌握浪費的藝術。", en: ["Getting the hang of it", "Level 4. You are learning the art of waste."] },
     { id: "boss5", cond: "boss",   target: 5,           title: "假裝大師",     msg: "騙過老闆五次。演技越來越好了。", en: ["Master of looking busy", "Fooled the boss five times. Award-worthy acting."] },
+    { id: "mg1", cond: "mg", target: 1, title: "MG 來串門子", msg: "隔壁書桌的 MG 跑來陪你摸魚。", en: ["A visit from MG", "MG from the desk next door came to slack off with you."] },
     { id: "reborn1", cond: "reborn", target: 1,         title: "重新做人",     msg: "第一次重新做人。這次一定更會浪費。", en: ["Born again", "Your first fresh start. You will waste even better this time."] },
     { id: "lv8",   cond: "level",  target: 8,           title: "時間行者",     msg: "第 8 關。普通人的時間單位已經不夠用了。", en: ["Time walker", "Level 8. Ordinary units of time no longer suffice."] }
   ];
@@ -1342,6 +1359,7 @@
     frenzies: 0,
     rebirths: 0,
     bossWins: 0,
+    mgVisits: 0,
     ts: Date.now()
   };
 
@@ -1551,6 +1569,7 @@
       state.frenzies = s.frenzies || 0;
       state.rebirths = Number.isSafeInteger(s.rebirths) && s.rebirths > 0 ? s.rebirths : 0;
       state.bossWins = Number.isSafeInteger(s.bossWins) && s.bossWins > 0 ? s.bossWins : 0;
+      state.mgVisits = Number.isSafeInteger(s.mgVisits) && s.mgVisits > 0 ? s.mgVisits : 0;
       if (s.ts && typeof s.ts === "number") {
         var away = (Date.now() - s.ts) / 1000;
         var cap = 8 * 3600;
@@ -1630,6 +1649,7 @@
         case "level":   hit = lv >= a.target; break;
         case "boss":    hit = (state.bossWins || 0) >= a.target; break;
         case "reborn":  hit = (state.rebirths || 0) >= a.target; break;
+        case "mg":      hit = (state.mgVisits || 0) >= a.target; break;
       }
       if (hit) {
         state.ach[a.id] = true;
@@ -2033,6 +2053,7 @@
     state.frenzies = 0;
     state.rebirths = 0;
     state.bossWins = 0;
+    state.mgVisits = 0;
     if (frenzy) endFrenzy();
     clearTimeout(slackTimer);
     if (slackBubble) { var b = slackBubble; slackBubble = null; clearTimeout(slackTtlTimer); b.remove(); }
@@ -2141,6 +2162,54 @@
   }
   $("bossBtn").addEventListener("click", function () { endBoss(true); });
 
+  /* ================= MG 來串門子 ================= */
+  var mgTimer = null, mgEl = null;
+  var MG_IMG = "https://paulstradecraft.com/mg-mini-demo/assets/idle/00.webp";
+  function scheduleMg(first) {
+    clearTimeout(mgTimer);
+    mgTimer = setTimeout(showMg, first ? rand(50000, 80000) : rand(100000, 160000));
+  }
+  function showMg() {
+    if (document.hidden || mgEl || bossOn || document.querySelector(".overlay.show")) { scheduleMg(false); return; }
+    var side = Math.random() < 0.5 ? "left" : "right";
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "mg-peek " + side;
+    b.setAttribute("aria-label", L().mgAria);
+    b.innerHTML = '<img src="' + MG_IMG + '" alt="" width="92" height="100">';
+    document.body.appendChild(b);
+    mgEl = b;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { b.classList.add("in"); }); });
+    var leave = setTimeout(function () { hideMg(); }, 8000);
+    b.addEventListener("click", function () {
+      clearTimeout(leave);
+      var gain = Math.max(30, totalRate() * 15);
+      state.total += gain;
+      state.mgVisits = (state.mgVisits || 0) + 1;
+      var t = L();
+      var line = t.mgLines[Math.floor(Math.random() * t.mgLines.length)];
+      var bubble = document.createElement("div");
+      bubble.className = "mg-bubble " + side;
+      bubble.innerHTML = line + '<br><a href="https://paulstradecraft.com/mg-mini-demo/?lang=' + lang + '" target="_blank" rel="noopener">' + t.mgLink + "</a>";
+      document.body.appendChild(bubble);
+      logLine(t.mgGift(humanize(gain)));
+      sfxAch();
+      checkAchievements();
+      save();
+      render();
+      checkLevel();
+      setTimeout(function () { bubble.remove(); hideMg(); }, 4200);
+    });
+  }
+  function hideMg() {
+    if (!mgEl) return;
+    var b = mgEl;
+    mgEl = null;
+    b.classList.remove("in");
+    setTimeout(function () { b.remove(); }, 600);
+    scheduleMg(false);
+  }
+
   /* ================= 分享卡 ================= */
   function plain(html) { return String(html).replace(/<[^>]+>/g, ""); }
   function makeShareCard() {
@@ -2205,6 +2274,7 @@
   requestAnimationFrame(handLoop);
   scheduleSlack(true);
   scheduleBoss(true);
+  scheduleMg(true);
 })();
 </script>
 </body>
